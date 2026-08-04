@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "model": "手写磁带（不是录的）",
+  "note": "第 8 项 + 第 7.1 项：吐了半截才失败 → 撤回 → 重试 → 成功。第一段先吐两块正文再抛一个可重试的上游错；第二段是重试拿到的成功回复。判据：撤回掉的那半截绝不许出现在最终输出里。手写的原因见 src/app/replay-errors.test.ts 文件头——真去撞一个 429 又贵又不可控，而这条路只有出错才走到。",
+  "scripts": [
+    {
+      "throwAfter": 2,
+      "events": [
+        { "kind": "text_delta", "text": "【被撤回的半截·不该出现在输出里】" },
+        { "kind": "text_delta", "text": "【同上·第二块】" }
+      ],
+      "error": {
+        "message": "服务端出错（HTTP 503）：upstream temporarily overloaded",
+        "kind": "upstream",
+        "retryable": true
+      }
+    },
+    {
+      "events": [
+        { "kind": "text_delta", "text": "【重试之后的最终答案】" },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 120,
+            "cacheReadTokens": 0,
+            "outputTokens": 18,
+            "totalTokens": 138,
+            "incomplete": false,
+            "modelAlias": "甲"
+          }
+        },
+        { "kind": "done" }
+      ]
+    }
+  ]
+}

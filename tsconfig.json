@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
+
+    // ⚠️ 必须显式声明：本项目路径含全角括号「（1）」，
+    // TypeScript 的 @types 自动发现会失效，所有 Node 全局都会报找不到。
+    // 见《决策顺序.md》九、坑 2。
+    "types": ["node"],
+
+    // Node 24 原生跑 .ts（类型剥离），不做编译步骤（第 121 项：改完立刻生效）。
+    // erasableSyntaxOnly 强制只写可擦除语法——禁掉 enum / namespace / 参数属性，
+    // 否则 node 直接跑会报错。
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    // 第 245 项：死导入靠每轮 review 捡不住——第三轮是临时打开这个标志才一次找全 10 处的。
+    // 清零之后立刻开，成本最低；此后再攒不起来。
+    "noUnusedLocals": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*.ts"]
+}

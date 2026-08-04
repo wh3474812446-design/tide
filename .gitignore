@@ -1,0 +1,9 @@
+node_modules/
+
+# 随包分发的平台二进制（第 122 项）。
+# 不进 git：二进制会把仓库撑大，且 postinstall 会自动从 npm 包同步一份。
+vendor/
+
+# 本地临时产物
+*.log
+.DS_Store

@@ -1,0 +1,31 @@
+{
+  "name": "tide",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Tide v2 — 自用终端编程 Agent",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "tide": "node src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "sync-vendor": "node scripts/sync-vendor.mjs",
+    "postinstall": "node scripts/sync-vendor.mjs --soft"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.17",
+    "@vscode/ripgrep": "^1.18.0",
+    "@vscode/ripgrep-win32-x64": "^1.18.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "highlight.js": "^11.11.1",
+    "ink": "^7.1.1",
+    "react": "^19.2.8",
+    "unpdf": "^1.8.0"
+  }
+}

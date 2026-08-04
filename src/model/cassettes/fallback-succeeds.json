@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "model": "手写磁带（不是录的）· 备用模型那一侧",
+  "note": "第 7.2 项：主模型连续过载被换掉之后，这盘是**备用模型**答的。一盘磁带 = 一个 provider 收到的那串流，所以备用模型自己一盘（TIDE_REPLAY_FALLBACK），不和主模型那盘混在一起。判据是这句话真的落到了输出上——它只可能来自备用模型。",
+  "scripts": [
+    {
+      "events": [
+        { "kind": "text_delta", "text": "【这句只可能是备用模型答的】" },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 90,
+            "cacheReadTokens": 0,
+            "outputTokens": 14,
+            "totalTokens": 104,
+            "incomplete": false,
+            "modelAlias": "乙"
+          }
+        },
+        { "kind": "done" }
+      ]
+    }
+  ]
+}

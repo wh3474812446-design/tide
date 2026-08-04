@@ -1,0 +1,1345 @@
+{
+  "version": 1,
+  "model": "deepseek-v4-pro",
+  "note": "这是一份录制的模型交互磁带（第 125 项②）。⚠️ 脱敏只做了最基本一层，**提交进 git 之前请自己看一眼有没有敏感内容**。",
+  "scripts": [
+    {
+      "events": [
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "要求"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "读取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " package"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ".json"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "文件"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "只"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "返回"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " version"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "字段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "的值"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "不要"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "解释"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 35,
+            "cacheReadTokens": 8320,
+            "outputTokens": 63,
+            "totalTokens": 8418,
+            "incomplete": true,
+            "modelAlias": "deepseek"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "callId": "call_00_lI4UXCMelailNB64joMD8622",
+          "toolName": "read_file",
+          "argumentsJson": "{\"path\": \"package.json\"}"
+        },
+        {
+          "kind": "done",
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "要求"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "只"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "返回"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " version"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "字段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "的值"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "不要"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "解释"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "."
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "."
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-c"
+        },
+        {
+          "kind": "text_delta",
+          "text": "ass"
+        },
+        {
+          "kind": "text_delta",
+          "text": "ette"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 158,
+            "cacheReadTokens": 8320,
+            "outputTokens": 23,
+            "totalTokens": 8501,
+            "incomplete": true,
+            "modelAlias": "deepseek"
+          }
+        },
+        {
+          "kind": "done",
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "thinking_delta",
+          "text": "我们"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "被"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "要求"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "就从"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "这段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "对话"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "中"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "提取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "记忆"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "卡片"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "这段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "对话"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "很简单"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "让"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "读"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "package"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ".json"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "只"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "回答"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "version"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "值"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "助手"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "调"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用了"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "read"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "_file"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "工具"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "返回"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "了"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "."
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "."
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "-c"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "ass"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "ette"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "需要"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "抽"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "四"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "类"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "卡片"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "user"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ","
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " feedback"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ","
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " project"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ","
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " reference"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "这里"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "可能有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用的"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "信息"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "是谁"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "？"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "明确"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "角色"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "、"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "目标"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "、"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "技术水平"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "等"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "只是"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "提出了"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "一个"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "具体的"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "指令"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "其他"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "信息"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "feedback"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "反馈"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "project"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "提到"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "项目"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "reference"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "外部"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "资源"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "所以"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "可能"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "无"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "值得"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "记"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "的"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "卡片"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "如果没有"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "就"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "输出"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "\""
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "无"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "\"。"
+        },
+        {
+          "kind": "text_delta",
+          "text": "无"
+        },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 128,
+            "cacheReadTokens": 128,
+            "outputTokens": 119,
+            "totalTokens": 375,
+            "incomplete": true,
+            "modelAlias": "deepseek"
+          }
+        },
+        {
+          "kind": "done",
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "thinking_delta",
+          "text": "我们"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "被"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "要求"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "把"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "对话"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "浓缩"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "成"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "笔记"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "对话"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "很简单"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用户"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "命令"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "读取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "package"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ".json"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "的"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "version"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "字段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "助手"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "调"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "用了"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "工具"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "并"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "返回"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "了"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "版本"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "号"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "需要"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "记录"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "决策"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "、"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "理由"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "、"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "坑"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "等"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "这里"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "没什么"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "决策"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "和"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "坑"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "只是"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "执行"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "可以"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "写成"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "：\n\n"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "-"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "目标"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "获取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "版本"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "号"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "\n"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "-"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "操作"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "读取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "package"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": ".json"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "，"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "提取"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "version"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "字段"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "\n"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "-"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": " "
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "结果"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "："
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "`"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "."
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "."
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "9"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "-c"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "ass"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "ette"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "`\n\n"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "不需要"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "解释"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "直接用"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "mark"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "down"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "输出"
+        },
+        {
+          "kind": "thinking_delta",
+          "text": "。"
+        },
+        {
+          "kind": "text_delta",
+          "text": "##"
+        },
+        {
+          "kind": "text_delta",
+          "text": " "
+        },
+        {
+          "kind": "text_delta",
+          "text": "版本"
+        },
+        {
+          "kind": "text_delta",
+          "text": "号"
+        },
+        {
+          "kind": "text_delta",
+          "text": "获取"
+        },
+        {
+          "kind": "text_delta",
+          "text": "\n\n"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-"
+        },
+        {
+          "kind": "text_delta",
+          "text": " **"
+        },
+        {
+          "kind": "text_delta",
+          "text": "输入"
+        },
+        {
+          "kind": "text_delta",
+          "text": "**"
+        },
+        {
+          "kind": "text_delta",
+          "text": "："
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": "package"
+        },
+        {
+          "kind": "text_delta",
+          "text": ".json"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`\n"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-"
+        },
+        {
+          "kind": "text_delta",
+          "text": " **"
+        },
+        {
+          "kind": "text_delta",
+          "text": "操作"
+        },
+        {
+          "kind": "text_delta",
+          "text": "**"
+        },
+        {
+          "kind": "text_delta",
+          "text": "："
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": "read"
+        },
+        {
+          "kind": "text_delta",
+          "text": "_file"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": " "
+        },
+        {
+          "kind": "text_delta",
+          "text": "工具"
+        },
+        {
+          "kind": "text_delta",
+          "text": "读取"
+        },
+        {
+          "kind": "text_delta",
+          "text": "文件"
+        },
+        {
+          "kind": "text_delta",
+          "text": "，"
+        },
+        {
+          "kind": "text_delta",
+          "text": "提取"
+        },
+        {
+          "kind": "text_delta",
+          "text": " `"
+        },
+        {
+          "kind": "text_delta",
+          "text": "version"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": " "
+        },
+        {
+          "kind": "text_delta",
+          "text": "字段"
+        },
+        {
+          "kind": "text_delta",
+          "text": "\n"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-"
+        },
+        {
+          "kind": "text_delta",
+          "text": " **"
+        },
+        {
+          "kind": "text_delta",
+          "text": "输出"
+        },
+        {
+          "kind": "text_delta",
+          "text": "**"
+        },
+        {
+          "kind": "text_delta",
+          "text": "："
+        },
+        {
+          "kind": "text_delta",
+          "text": "`"
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "."
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "."
+        },
+        {
+          "kind": "text_delta",
+          "text": "9"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-c"
+        },
+        {
+          "kind": "text_delta",
+          "text": "ass"
+        },
+        {
+          "kind": "text_delta",
+          "text": "ette"
+        },
+        {
+          "kind": "text_delta",
+          "text": "`\n"
+        },
+        {
+          "kind": "text_delta",
+          "text": "-"
+        },
+        {
+          "kind": "text_delta",
+          "text": " **"
+        },
+        {
+          "kind": "text_delta",
+          "text": "备注"
+        },
+        {
+          "kind": "text_delta",
+          "text": "**"
+        },
+        {
+          "kind": "text_delta",
+          "text": "："
+        },
+        {
+          "kind": "text_delta",
+          "text": "无"
+        },
+        {
+          "kind": "text_delta",
+          "text": "额外"
+        },
+        {
+          "kind": "text_delta",
+          "text": "决策"
+        },
+        {
+          "kind": "text_delta",
+          "text": "或"
+        },
+        {
+          "kind": "text_delta",
+          "text": "坑"
+        },
+        {
+          "kind": "text_delta",
+          "text": "点"
+        },
+        {
+          "kind": "usage",
+          "usage": {
+            "inputTokens": 124,
+            "cacheReadTokens": 0,
+            "outputTokens": 157,
+            "totalTokens": 281,
+            "incomplete": true,
+            "modelAlias": "deepseek"
+          }
+        },
+        {
+          "kind": "done",
+          "finishReason": "stop"
+        }
+      ]
+    }
+  ]
+}

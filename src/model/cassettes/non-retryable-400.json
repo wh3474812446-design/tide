@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "model": "手写磁带（不是录的）",
+  "note": "第 7.3 项 + 方法论⑩：确定性错误一次都不许重试，而且服务端说了原因就必须转述给用户。这里用的是本项目最高频的那个 400 —— 模型名写错（坑 29：填成展示名而不是接口认的 id）。判据有两条：① 日志里不许出现 model.retrying；② 服务端那句 `Model Not Exist` 必须出现在用户看得见的地方，不能只剩一句「请求失败」。",
+  "scripts": [
+    {
+      "throwAfter": 0,
+      "events": [],
+      "error": {
+        "message": "模型名不对（HTTP 400）：Model Not Exist",
+        "kind": "upstream",
+        "retryable": false,
+        "guidance": "模型名要填接口认的 id（比如 deepseek-v4-pro），不是官网上的展示名。改配置里的 model 字段。"
+      }
+    }
+  ]
+}

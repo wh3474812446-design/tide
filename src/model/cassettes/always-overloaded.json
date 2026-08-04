@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "model": "手写磁带（不是录的）",
+  "note": "一直过载：只有一段脚本，而 ScriptedProvider 用完之后会重复最后一条，所以每次调用都是同一个 503。两处在用：① 第 7.1 项——没有备用模型时把重试预算耗光；② 第 7.2 项——连续两次过载触发换备用模型（配合 TIDE_REPLAY_FALLBACK 那盘）。⚠️ 走①那条会真的等三次退避（约 2+4+8 秒），慢是它本身的性质，不是卡住了。",
+  "scripts": [
+    {
+      "throwAfter": 0,
+      "events": [],
+      "error": {
+        "message": "服务端出错（HTTP 503）：deepseek upstream is overloaded, please retry later",
+        "kind": "upstream",
+        "retryable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "_说明": [
+    "把这份文件复制成下面三个位置之一（第 101 项那三级作用域）：",
+    "  用户级   %LOCALAPPDATA%\\Tide\\mcp.json      —— 所有项目都生效",
+    "  项目级   <仓库根>/.mcp.json                  —— 跟着仓库走，可以提交",
+    "  目录级   <当前目录>/.mcp.json                —— 只在这个子目录里生效",
+    "",
+    "🔴 项目级和目录级的 MCP 服务器要先给这个目录授信任才会加载（第 59 项信任双门）——",
+    "   在那个目录里敲 /trust。默认不信任：clone 一个仓库不该让它的配置直接在你机器上跑东西。",
+    "",
+    "配好之后敲 /mcp 看连上了没有、带进来了哪些工具。"
+  ],
+
+  "mcpServers": {
+    "codegraph": {
+      "_为什么在这儿": [
+        "🔴 第 89 项：代码导航（跳定义／找引用）**不自己做**，走 MCP 接现成的 CodeGraph。",
+        "决策原文的理由：本机已装 CodeGraph，第 58 项又已定外部工具三类能力全支持——",
+        "直接接进来，**一行语言服务器代码都不用写**。自己接语言服务器正是第 40 项砍掉的成本。",
+        "",
+        "前置：先在你要索引的项目里跑一次 `codegraph init`，它会建一个 .codegraph/ 目录。",
+        "没索引过的项目里这个服务器连得上但查不到东西——那是正常的，不是配错了。"
+      ],
+      "type": "stdio",
+      "command": "codegraph",
+      "args": ["serve", "--mcp"]
+    },
+
+    "文件系统示例": {
+      "_说明": "官方的 filesystem 服务器。`npx` 在 Windows 上会被解析成 PATH 里的 .cmd 真身（第 102 项那条坑）。",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\\\Users\\\\你的名字\\\\Desktop"]
+    },
+
+    "远程服务器示例": {
+      "_说明": [
+        "http／sse 传输。⚠️ 这两种传输代码写了但**没有实测过**（手边没有可用的远程服务器）——",
+        "见《交接文档》的欠账清单。stdio 那条是真连着测的。",
+        "环境变量用 ${VAR} 或 ${VAR:-默认值}（第 102 项）；取不到又没默认值会原样留着并报出来，不静默变空。"
+      ],
+      "type": "http",
+      "url": "https://example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MY_MCP_TOKEN}"
+      },
+      "toolTimeoutSeconds": 30
+    }
+  }
+}
