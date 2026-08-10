@@ -12,7 +12,7 @@
       ① 平台          只支持 Windows，别让人在别的平台上跑到一半才发现
       ② Node / npm    版本不够时报得像句人话，不是一堆语法错
       ③ 依赖 + 二进制  node_modules 和 vendor\ripgrep 都要真的在
-      ④ PATH          第 121 项那一步
+      ④ PATH          第 121 项那一步（顺带清掉以前改名／挪窝留下的死条目）
       ⑤ 执行策略       装好了但被策略拦着，表现是"敲 tide 一串红字"
       ⑥ 密钥体检       🔴 确认这份安装包里没有夹带任何人的密钥
       ⑦ 配环境         问一句，愿意就现在走首启向导（模型 + 你自己的密钥）
@@ -31,7 +31,8 @@
     理由写在那个文件里。
 
 .PARAMETER Uninstall
-    反装：把入口目录从 PATH 里摘掉。**其它什么都不动**（依赖、配置、密钥、会话存档都留着）。
+    反装：把入口目录从 PATH 里摘掉，连同以前改名／挪窝留下的死条目一起清。
+    **其它什么都不动**（依赖、配置、密钥、会话存档都留着）。
 
 .PARAMETER SkipSetup
     跳过第 ⑦ 步（配模型和密钥）。给脚本化安装和 CI 用——那些场景没有人坐在键盘前。
@@ -92,72 +93,157 @@ function Get-NormalizedPath {
 }
 
 <#
-    🔴 **读回来的用户 PATH 里带 %VAR% 就当场停手**（2026-07-31 全量 review 查出的隐患）。
+    ── 用户 PATH 的读和写 ────────────────────────────────────────────────
 
-    病灶：`[Environment]::GetEnvironmentVariable('Path','User')` 读回来的是
-    **展开后**的值，而 `SetEnvironmentVariable` 写回去一律是 REG_SZ ——
-    于是原本写成 `%JAVA_HOME%\bin` 的条目会被**固化成当时的字面路径**。
-    以后那个变量一改，PATH 就指向了旧地方，而且**没有任何报错**。
+    🔴 **两个 .NET API 都不能用**，它们各有一处会**静默毁掉别人的 PATH**：
 
-    查过本机：用户 PATH 是 REG_SZ、没有 % 条目，**这次没造成损失**。
-    换台机器就会静默毁掉别人的变量引用。
+      读：`[Environment]::GetEnvironmentVariable('Path','User')` 返回的是
+          **展开后**的值。原本写成 `%JAVA_HOME%\bin` 的条目读回来变成当时的
+          字面路径，整份写回去就把它**固化**了——以后那个变量一改，PATH 就
+          指向旧地方，而且**没有任何报错**（2026-07-31 全量 review 查出的）。
 
-    为什么不直接修成"读原始值 + 按原类型写回"：那要绕开 .NET 直写注册表，
-    还得自己广播 WM_SETTINGCHANGE（`SetEnvironmentVariable` 是自动广播的，
-    直写注册表不会）。**而那条路在这台机器上没法验证** —— 验证就得真去改
-    用户的 PATH。按项目的规矩，一段没验过的注册表写入比这个潜在 bug 更坏。
+      写：`SetEnvironmentVariable` 写回去**一律是 REG_SZ**。而本机用户 PATH
+          实测是 **REG_EXPAND_SZ**，用它写一次类型就被降级，从此这个 PATH 里
+          的 `%VAR%` 再也不会展开——同样没有任何报错。
 
-    所以这一版**只做检测**：碰到就停手、把该做的事原样打出来让他手动做。
-    什么都不改，也绝不假装装好了。
+    🔴 **上一版的注释在这里错了两处**（2026-08-10 实机推翻）：
+      ① 「查过本机：用户 PATH 是 REG_SZ、没有 % 条目，这次没造成损失」——
+         `GetValueKind('Path')` 现查是 **ExpandString**。那句"没造成损失"不成立：
+         降级每次装、每次反装都在发生。
+      ② 「直写注册表那条路在这台机器上没法验证」——已经在本机验证过了：
+         按 `GetValueKind` 读出的原类型写回 + 手动广播 WM_SETTINGCHANGE，
+         写完读回确认类型没变、条目数没变、新终端能解析到 tide。
 
-    🔴 **2026-08-01 全量 review 修了两处**：
-      ① 这段原来是**直落的脚本**，排在 `if ($Uninstall)` 和 `npm install` **之前**。
-         于是反装时它也拦下来，还叫用户"把这个目录**加进** Path"——
-         而他正要摘掉它。**照着做就是反效果。**
-      ② 装的时候它说「依赖照样是装好的（上一步已经跑完）」，
-         可 `npm install` 排在它**后面**，那句话是假的（坑 20：
-         界面主动给假的肯定答复，比静默忽略更坏）。
-    现在收成一个只管检测的函数，由两条路各自在**真要写 PATH 之前**调用、各说各的话。
+    所以这一版不再「碰到 %VAR% 就停手不装」——那让一个装了 JAVA_HOME 的
+    普通用户根本装不上 Tide，而他的 PATH 其实一点问题都没有。
+    改成**原样读、原类型写**：`%VAR%` 从头到尾没被碰过，也就不用拦他。
 #>
-function Test-PathHasExpandableVars {
-    $raw = (Get-Item 'HKCU:\Environment').GetValue(
+function Get-RawUserPath {
+    # DoNotExpandEnvironmentNames：要的就是没展开的原文，`%VAR%` 得原样留着。
+    $value = (Get-Item 'HKCU:\Environment').GetValue(
         'Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-    return [bool]($raw -match '%')
+    if ($null -eq $value) { return '' }
+    return [string]$value
 }
 
-function Write-ExpandableVarWarning {
-    param([string]$WhatToDoManually)
-    Write-Bad '你的用户 PATH 里有 %变量% 形式的条目，这个脚本不敢动它。'
-    Write-Note '原因：脚本写回 PATH 时会把 %VAR% 固化成当时的字面路径，'
-    Write-Note '      以后那个变量一改，PATH 就悄悄指错地方，还不会报任何错。'
-    Write-Host ''
-    Write-Note '请手动操作「用户环境变量 → Path」：'
-    Write-Note "    $WhatToDoManually"
+<#
+    广播「环境变量变了」。
+
+    `SetEnvironmentVariable` 是自动广播的，直写注册表不会——不补这一下，
+    已经在跑的 Explorer 不会重读注册表，**从它启动的新终端拿到的还是旧 PATH**，
+    要等重新登录才好。那正是"看起来装好了、其实没装"。
+
+    广播失败不致命：PATH 已经在注册表里了，重登录照样生效。所以只警告、不退出。
+#>
+function Send-EnvironmentChange {
+    try {
+        if (-not ('Tide.NativeMethods' -as [type])) {
+            # 写成单行普通字符串而不是 here-string：here-string 的结束符 '@ 必须顶格，
+            # 在缩进的函数体里极容易被后人改坏，而改坏的表现是整个脚本解析失败。
+            $Signature = '[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)] public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);'
+            Add-Type -Namespace 'Tide' -Name 'NativeMethods' -MemberDefinition $Signature
+        }
+        $Unused = [UIntPtr]::Zero
+        # HWND_BROADCAST=0xffff  WM_SETTINGCHANGE=0x1A  SMTO_ABORTIFHUNG=0x2  超时 5 秒
+        $null = [Tide.NativeMethods]::SendMessageTimeout(
+            [IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 0x2, 5000, [ref]$Unused)
+    } catch {
+        Write-Warn '环境变更广播没发出去（PATH 本身已经写进注册表了）。'
+        Write-Note '表现：新开的终端可能要等你重新登录一次才看得到新 PATH。'
+    }
 }
 
-$UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($null -eq $UserPath) { $UserPath = '' }
+<#
+    整份写回用户 PATH，**保留注册表里原来的值类型**。
+
+    键不存在时（PATH 从没设过）默认 ExpandString——那是 Windows 自己
+    建这个值时用的类型，跟着它走比跟着 REG_SZ 走安全。
+#>
+function Set-RawUserPath {
+    param([Parameter(Mandatory = $true)][string]$Value)
+
+    $Kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
+    try { $Kind = (Get-Item 'HKCU:\Environment').GetValueKind('Path') } catch { }
+
+    Set-ItemProperty -LiteralPath 'HKCU:\Environment' -Name 'Path' -Value $Value -Type $Kind
+    Send-EnvironmentChange
+}
+
+<#
+    一条 PATH 条目是不是指向目标目录。
+
+    比两次：先比原文，再比**展开后**的。
+    因为原始值里可能写成 `%USERPROFILE%\Tide\bin`——只比原文的话认不出来，
+    结果就是重装时又加一条重复的。
+#>
+function Test-SamePath {
+    param([string]$Entry, [string]$TargetNormalized)
+    if ((Get-NormalizedPath $Entry) -eq $TargetNormalized) { return $true }
+    $Expanded = [Environment]::ExpandEnvironmentVariables($Entry)
+    return ((Get-NormalizedPath $Expanded) -eq $TargetNormalized)
+}
+
+<#
+    找出 PATH 里「以前装过 Tide、现在指向空气」的条目。
+
+    🔴 **为什么需要它**（2026-08-10 实机踩到的）：
+    把安装目录改个名（那次是半角括号被改成全角），PATH 里那条就指向一个不存在
+    的目录，`tide` 命令**静默消失**——PATH 里 23 条只有它是坏的，所以别的命令
+    都好好的，看起来完全不像 PATH 的问题。
+    而**重装救不回来**：判重是精确匹配，旧条目匹配不上，于是又加一条新的，
+    死条目一直躺着，还离 2047 那条上限更近一点。
+
+    🔴 判据四条**同时**成立才算，宁可漏也绝不误删别人的东西：
+       ① 不是当前这次要装的那条
+       ② 不含 `%`——`%TIDE_HOME%\bin` 这种没展开的条目 `Test-Path` 一定是 false，
+          不排掉就会被当成死条目删掉，而它其实好好的
+       ③ 规范化后以 `\bin` 结尾（Tide 加进 PATH 的只可能是入口目录）
+       ④ 路径里出现过 tide 这个词，且这个目录现在真的不存在
+
+    漏网的情况：有人把整个安装目录改名成不含 tide 的名字（比如 `我的助手\bin`），
+    那条识别不出来，会留在 PATH 里。**这是故意的**——
+    误删别人的 PATH 条目，比留一条死条目坏得多。
+#>
+function Get-StaleTideEntries {
+    param([string[]]$Candidates, [string]$TargetNormalized)
+    return @($Candidates | Where-Object {
+        $n = Get-NormalizedPath $_
+        (-not (Test-SamePath -Entry $_ -TargetNormalized $TargetNormalized)) -and
+        ($n -notlike '*%*') -and
+        ($n.EndsWith('\bin')) -and
+        ($n -like '*tide*') -and
+        (-not (Test-Path -LiteralPath $_))
+    })
+}
+
+$UserPath = Get-RawUserPath
 $Entries  = @($UserPath -split ';' | Where-Object { $_.Trim() -ne '' })
 $Target   = Get-NormalizedPath $BinDir
 
 # ── 反装 ──────────────────────────────────────────────────────────────
 if ($Uninstall) {
     Write-Step '从 PATH 里摘掉入口目录'
-    $Kept = @($Entries | Where-Object { (Get-NormalizedPath $_) -ne $Target })
-    if ($Kept.Count -eq $Entries.Count) {
+
+    # 要走的人这里一起送走：当前这条，加上以前改名/挪窝留下的死条目。
+    # 只摘当前这条的话，改过目录名的机器反装完 PATH 里还躺着 Tide 的垃圾。
+    $Stale = Get-StaleTideEntries -Candidates $Entries -TargetNormalized $Target
+    $Kept  = @($Entries | Where-Object {
+        (-not (Test-SamePath -Entry $_ -TargetNormalized $Target)) -and ($Stale -notcontains $_)
+    })
+    $Removed = $Entries.Count - $Kept.Count
+
+    if ($Removed -eq 0) {
         Write-Warn "PATH 里本来就没有 $BinDir，什么都没改。"
         exit 0
     }
-    # 🔴 反装同样是**整份写回** PATH，%VAR% 会被一样固化掉。
-    #    但要说的话和装的时候相反：他要**删掉**那一条，不是加。
-    if (Test-PathHasExpandableVars) {
-        Write-ExpandableVarWarning "把这一条从 Path 里删掉：$BinDir"
-        Write-Host ''
-        Write-Note '依赖、配置、会话存档都没动——反装本来就不碰它们。'
-        exit 70
+
+    Set-RawUserPath -Value ($Kept -join ';')
+    if ($Stale.Count -gt 0) {
+        Write-Ok "已摘掉（$Removed 条：入口目录 1 条，指向空气的旧条目 $($Stale.Count) 条）"
+        foreach ($s in $Stale) { Write-Note "  顺手清掉：$s" }
+    } else {
+        Write-Ok "已摘掉（去掉了 $Removed 条）"
     }
-    [Environment]::SetEnvironmentVariable('Path', ($Kept -join ';'), 'User')
-    Write-Ok "已摘掉（去掉了 $($Entries.Count - $Kept.Count) 条）"
     Write-Host ''
     Write-Note '依赖、配置、会话存档都没动。新开一个终端才会生效。'
     Write-Note '🔑 你的密钥也没动，还在 %LOCALAPPDATA%\Tide\credentials.json 里。'
@@ -287,32 +373,63 @@ if (Test-Path -LiteralPath $RgPath) {
 
 # ── ④ 加进 PATH（第 121 项那两步之二）─────────────────────────────────
 Write-Step '把入口目录加进用户 PATH'
-if ($Entries | Where-Object { (Get-NormalizedPath $_) -eq $Target }) {
+<#
+    🔴 只动**用户级** PATH，不碰机器级：
+    改机器级要管理员权限，而且这是单人自用的工具，没有理由影响别的账户。
+
+    ⚠️ 写注册表而不是拼 `$env:Path`：后者只影响当前进程，关掉窗口就没了——
+    那正是"看起来装好了、其实没装"。
+
+    🔴 排在 `npm install` **之后**，所以出错时那句「依赖已经装好了」是真的。
+#>
+$Stale     = Get-StaleTideEntries -Candidates $Entries -TargetNormalized $Target
+$AlreadyIn = [bool]($Entries | Where-Object { Test-SamePath -Entry $_ -TargetNormalized $Target })
+
+if ($AlreadyIn -and $Stale.Count -eq 0) {
     Write-Ok "已经在了：$BinDir"
 } else {
-    <#
-        🔴 只动**用户级** PATH，不碰机器级：
-        改机器级要管理员权限，而且这是单人自用的工具，没有理由影响别的账户。
+    # 先摘掉指向空气的旧 Tide 条目，再把当前这个加上。
+    # 不摘的话，改过目录名的机器上 PATH 会一次装一条地堆下去。
+    $Kept = @($Entries | Where-Object { $Stale -notcontains $_ })
+    $Final = $Kept
+    if (-not $AlreadyIn) { $Final = @($Kept) + $BinDir }
 
-        ⚠️ 用 `[Environment]::SetEnvironmentVariable(..., 'User')` 而不是拼 `$env:Path`：
-        后者只影响当前进程，关掉窗口就没了——那正是"看起来装好了、其实没装"。
-    #>
-    # 🔴 排在 `npm install` **之后**，所以下面那句「依赖已经装好了」是真的。
-    #    （它原来排在最前面，那句话当时还是假的——见文件上方那段注释。）
-    if (Test-PathHasExpandableVars) {
-        Write-ExpandableVarWarning "把这个目录加进 Path：$BinDir"
-        Write-Host ''
-        Write-Note '依赖已经装好了（上一步刚跑完），只差 PATH 这一条。'
-        exit 70
-    }
-    $NewPath = (@($Entries) + $BinDir) -join ';'
+    $NewPath = ($Final -join ';')
     if ($NewPath.Length -ge 2047) {
         # 用户 PATH 超长会被截断，截断的后果是**别的命令也跟着消失**，比装不上严重得多。
         Write-Bad "加完之后用户 PATH 会有 $($NewPath.Length) 字符，超过 2047 的安全线，没有改。"
-        Write-Note '先清理一下 PATH 里失效的条目再跑一次。'
+        Write-Note '（指向空气的旧 Tide 条目这个脚本已经会自己清，剩下的超长得你手动清。）'
+        Write-Note '看一眼哪些条目已经失效：'
+        Write-Note '    $env:Path -split '';'' | Where-Object { -not (Test-Path $_) }'
         exit 70
     }
-    [Environment]::SetEnvironmentVariable('Path', $NewPath, 'User')
+
+    Set-RawUserPath -Value $NewPath
+
+    <#
+        🔴 **写完必须读回来确认**。
+
+        直写注册表被组策略或权限挡下时不一定抛异常，而那种失败的表现是
+        下一句「已加入」变成假话——坑 20：界面主动给假的肯定答复，
+        比静默忽略更坏。所以这里不信自己写成功了，去读一次。
+    #>
+    # 🔴 `Get-RawUserPath` 外面这层括号不能省：不加的话 PowerShell 会把
+    #    `-split ';'` 当成**传给函数的参数**（函数没有 param 块，多余参数进 $args
+    #    也不报错），于是 $Verify 里躺着一整条没切开的 PATH，验证必然失败——
+    #    表现是装得好好的却报「没装成」。2026-08-10 端到端跑安装器时踩到的。
+    $Verify = @((Get-RawUserPath) -split ';' | Where-Object { $_.Trim() -ne '' })
+    if (-not ($Verify | Where-Object { Test-SamePath -Entry $_ -TargetNormalized $Target })) {
+        Write-Bad 'PATH 写进注册表了，但读回来没有这一条——没装成。'
+        Write-Note '可能是组策略锁了用户环境变量。手动加也行：'
+        Write-Note "    设置 → 系统 → 关于 → 高级系统设置 → 环境变量 → 用户变量 Path → 新建：$BinDir"
+        exit 70
+    }
+
+    if ($Stale.Count -gt 0) {
+        Write-Warn "清掉了 $($Stale.Count) 条指向空气的旧 Tide 条目："
+        foreach ($s in $Stale) { Write-Note "  $s" }
+        Write-Note '（安装目录改过名或挪过位置留下的。不清的话每装一次就多堆一条。）'
+    }
     Write-Ok "已加入：$BinDir"
 }
 <#
@@ -324,7 +441,7 @@ if ($Entries | Where-Object { (Get-NormalizedPath $_) -eq $Target }) {
 
     ⚠️ 这里补的是**本进程**，不写回注册表：注册表那一份上面已经写好了。
 #>
-if (-not ($env:Path -split ';' | Where-Object { (Get-NormalizedPath $_) -eq $Target })) {
+if (-not ($env:Path -split ';' | Where-Object { Test-SamePath -Entry $_ -TargetNormalized $Target })) {
     $env:Path = "$env:Path;$BinDir"
 }
 

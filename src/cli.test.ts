@@ -47,8 +47,17 @@ interface Run {
   screen: string;
 }
 
-/** 真敲一次 `tide <args>`，用干净的数据目录和工作区。 */
-function runCli(args: readonly string[], options: { settings?: unknown; credentials?: unknown } = {}): Run {
+/**
+ * 真敲一次 `tide <args>`，用干净的数据目录和工作区。
+ *
+ * `options.env` 覆盖掉继承来的环境变量。目前只有【入口】那两条用它固定 PATH——
+ * 不固定的话，断言结果取决于**跑测试的这台机器装没装过 Tide**，
+ * 而那种测试今天绿明天红，比没有更坏。
+ */
+function runCli(
+  args: readonly string[],
+  options: { settings?: unknown; credentials?: unknown; env?: Record<string, string> } = {},
+): Run {
   const dataRoot = tempDir("tide-cli-data-");
   const ws = tempDir("tide-cli-ws-");
   mkdirSync(join(ws, ".git"), { recursive: true });
@@ -60,7 +69,7 @@ function runCli(args: readonly string[], options: { settings?: unknown; credenti
     writeFileSync(join(dataRoot, "credentials.json"), JSON.stringify(options.credentials), "utf8");
   }
 
-  const env: NodeJS.ProcessEnv = { ...process.env, TIDE_DATA_DIR: dataRoot };
+  const env: NodeJS.ProcessEnv = { ...process.env, TIDE_DATA_DIR: dataRoot, ...options.env };
   const r = spawnSync(process.execPath, ["src/cli.ts", ...args, "--cwd", ws], {
     cwd: process.cwd(),
     env,
@@ -225,6 +234,51 @@ describe("🔴 `tide doctor` · 退出码要能给脚本用", () => {
     assert.equal(r.code, 0);
     assert.match(r.screen, /没配 smallModel/);
     assert.doesNotMatch(r.screen, /visionModel/, "🔴 撤掉的配置项不许还在提示里出现");
+  });
+
+  test("🔴 入口不在 PATH 里只是提醒，不该拖累退出码", () => {
+    /**
+     * 同上面「探测不许把 doctor 的退出码带偏」那条的道理：
+     * **不是故障的东西不许带偏退出码**。
+     *
+     * 这一条尤其不能算故障——你正在用 Tide 跑这次自检，它显然是好的。
+     * 而 PATH 里没有入口目录的合法情形至少有两种（开发时直接跑源码、
+     * 刚装完还没重开终端），算成故障的话这两种情况下都会在好机器上报失败。
+     */
+    const withoutTide = (process.env.PATH ?? "")
+      .split(";")
+      .filter((p) => !p.toLowerCase().includes("tide"))
+      .join(";");
+
+    const r = runCli(["doctor"], {
+      settings: GOOD_SETTINGS,
+      credentials: { apiKeys: { 甲: "sk-x" } },
+      env: { PATH: withoutTide },
+    });
+
+    assert.equal(r.code, 0, `入口不在 PATH 里不该算故障，实际输出：\n${r.screen}`);
+    assert.match(r.screen, /入口目录不在这个终端的 PATH 里/, "该提醒的还是要提醒");
+    assert.doesNotMatch(r.screen, /✗ 入口目录/, "🔴 不许用 ✗——✗ 是故障，而 Tide 此刻跑得好好的");
+    assert.match(r.screen, /自检通过/, "只有这一条 ⚠ 的话，整体结论仍然是通过");
+  });
+
+  test("🔴 入口在 PATH 里就要认出来（不许永远报 ⚠ 蒙混过关）", () => {
+    /**
+     * 只测「不在 PATH 里」那条的话，一个永远返回 ⚠ 的实现也能通过。
+     * 这一条把另一半钉住：真在 PATH 里就必须报 ✓。
+     *
+     * `runCli` 的 cwd 就是安装目录（`package.json` 在那儿），所以
+     * `<cwd>\bin` 正是 doctor 要找的那个目录。
+     */
+    const binDir = join(process.cwd(), "bin");
+    const r = runCli(["doctor"], {
+      settings: GOOD_SETTINGS,
+      credentials: { apiKeys: { 甲: "sk-x" } },
+      env: { PATH: `${binDir};${process.env.PATH ?? ""}` },
+    });
+
+    assert.equal(r.code, 0);
+    assert.match(r.screen, /✓ 入口目录在 PATH 里/, "🔴 认不出来的话，这个检查等于没做");
   });
 
   test("要打出路径和运行环境——查问题时第一件事就是确认它认的是哪个目录", () => {

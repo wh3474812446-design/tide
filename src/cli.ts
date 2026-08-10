@@ -7,6 +7,7 @@
 
 import { parseArgs } from "node:util";
 import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { configureHardFail, toTideError, TideError, ErrorKind } from "./errors.ts";
 import { parseRule, type PermissionRule } from "./permission/rules.ts";
 import { parseOutputFormat, clampBestOfN, ExitCode, type HeadlessRequest } from "./app/headless.ts";
@@ -25,7 +26,7 @@ const HELP = `Tide v${VERSION} —— 自用终端编程 Agent
 
 用法：
   tide                 启动交互会话（阶段 6 起可用）
-  tide doctor          自检：路径、配置、密钥、随包二进制
+  tide doctor          自检：路径、配置、密钥、随包二进制、入口在不在 PATH 里
   tide setup           重跑首次配置向导（换模型、补密钥、配 Shift+Enter）
   tide memory clear    清记忆（要显式指定 --sessions|--project|--global|--all）
   tide --version       版本号
@@ -228,6 +229,56 @@ function runDoctor(cwd: string): number {
   } catch (err) {
     problems += 1;
     lines.push(`  ✗ ${err instanceof Error ? err.message : String(err)}（第 122 项要求随包分发）`);
+  }
+
+  /**
+   * 🔴 **`tide` 这个命令还能不能被找到**（2026-08-10 实机踩到的）。
+   *
+   * 那次的形状：安装目录被改了个名（半角括号改成了全角），PATH 里那一条就指向
+   * 一个不存在的目录，`tide` 命令**静默消失**。而同一份 PATH 里另外 22 条都好好的，
+   * 所以看起来完全不像 PATH 的问题——像是 Tide 自己坏了。
+   *
+   * 查的是 `process.env.PATH`，也就是**这个终端此刻真正在用的**那份，
+   * 不是注册表里那份：用户体验到的「敲 tide 有没有反应」取决于前者。
+   * （注册表那份由安装器写完当场读回验证，见 `scripts/install.ps1` 第 ④ 步。）
+   *
+   * ⚠️ **只在 Windows 上查**：分隔符和大小写规则都是 Windows 的，别的平台照这套
+   * 判一定报假警——而「自检工具报假警比不自检更坏」，它会让人去改一份本来没问题的配置。
+   */
+  if (process.platform === "win32") {
+    lines.push("");
+    lines.push("【入口】");
+    const binDir = join(paths.installRoot, "bin");
+    // 规范化口径和 install.ps1 的 Get-NormalizedPath 保持一致：去尾反斜杠 + 转小写。
+    const normalize = (p: string): string => p.trim().replace(/\\+$/, "").toLowerCase();
+    const target = normalize(binDir);
+    const inPath = (process.env.PATH ?? "")
+      .split(";")
+      .some((entry) => entry.trim() !== "" && normalize(entry) === target);
+
+    if (inPath) {
+      lines.push(`  ✓ 入口目录在 PATH 里  ${binDir}`);
+    } else {
+      /**
+       * 🔴 **⚠ 而不是 ✗，不计入 `problems`**——照「探测不许把 doctor 的退出码带偏」
+       * 那条测试（`cli.test.ts`）定的规矩：不是故障的东西不许带偏退出码，
+       * 否则好好的机器上 `tide doctor` 会报失败。
+       *
+       * 这一条尤其不能算故障：你**正在用 Tide 跑这次自检**，它显然是好的。
+       * 而合法地走到这里的路至少有三条，其中两条完全正常：
+       *   · 开发时直接 `node src/cli.ts doctor` 跑的——根本没打算进 PATH
+       *   · 刚装完还没重开终端——注册表写好了，这个窗口的快照还是旧的
+       *   · PATH 里那条真的坏了（改过目录名／挪过位置）——只有这条要修
+       * 分不清是哪条，就不能替他判定成故障。
+       */
+      lines.push(`  ⚠ 入口目录不在这个终端的 PATH 里：${binDir}`);
+      lines.push("    敲 tide 会说找不到命令（这次跑得起来，是因为绕开了 PATH）。");
+      lines.push("    刚装完还没重开终端 / 开发时直接跑源码的话，这条是正常的。");
+      lines.push("    真要修：重跑一次安装器，它会顺手清掉 PATH 里指向空气的旧条目。");
+      lines.push(
+        `      powershell -ExecutionPolicy Bypass -File "${join(paths.installRoot, "scripts", "install.ps1")}"`,
+      );
+    }
   }
 
   lines.push("");
