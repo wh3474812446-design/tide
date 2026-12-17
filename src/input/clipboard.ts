@@ -291,12 +291,19 @@ function imageCommandFor(destination: string): string | undefined {
     ].join(" ");
   }
   if (process.platform === "darwin") {
-    // AppleScript 取 PNG 数据，再用 shell 写盘。剪贴板里没图时 osascript 自己会失败。
-    return (
-      `osascript -e 'set p to (the clipboard as «class PNGf»)' ` +
-      `-e 'set f to open for access POSIX file "${destination}" with write permission' ` +
-      `-e 'write p to f' -e 'close access f'`
-    );
+    // AppleScript 取 PNG 数据再写盘。剪贴板里没图时 osascript 自己会失败。
+    // 路径通过 argv 传给 on run，不塞进 AppleScript 字符串或 shell 引号里——
+    // 否则路径带单引号、双引号或空格时，真正要用的那个路径会被拆坏。
+    const script = [
+      "on run argv",
+      "  set p to (the clipboard as «class PNGf»)",
+      "  set f to open for access POSIX file (item 1 of argv) with write permission",
+      "  write p to f",
+      "  close access f",
+      "end run",
+    ].join("\n");
+    const shQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
+    return `osascript -e ${shQuote(script)} ${shQuote(destination)}`;
   }
   if (onPath("wl-paste")) return `wl-paste --type image/png > '${target}'`;
   if (onPath("xclip")) return `xclip -selection clipboard -t image/png -o > '${target}'`;

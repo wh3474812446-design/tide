@@ -403,8 +403,9 @@ describe("第 73 项 · 计划长度硬上限", () => {
 // ── 计划模式下的权限（第 117 项的豁口）─────────────────────────────
 
 describe("计划模式下只有计划文件能写", () => {
-  const workspaceRoot = "C:\\ws";
-  const planPath = "C:\\ws\\.tide\\plan.md";
+  // 用当前平台的临时路径，不写死 Windows 盘符；macOS 的 /var 符号链接也一并覆盖到。
+  const workspaceRoot = newDir();
+  const planPath = join(workspaceRoot, ".tide", "plan.md");
 
   function engine() {
     return new PermissionEngine({ workspaceRoot, planFile: planPath });

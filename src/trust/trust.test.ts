@@ -72,10 +72,16 @@ describe("第 59 项 · 信任记录", () => {
     assert.equal(s.isTrusted("C:\\ws"), false);
   });
 
-  test("路径归一：大小写和尾斜杠不影响判断", () => {
+  test("路径归一：尾斜杠不影响判断，Windows 上大小写也不影响", () => {
     const s = store();
-    s.trust("C:\\WS\\");
-    assert.equal(s.isTrusted("c:/ws"), true);
+    if (process.platform === "win32") {
+      s.trust("C:\\WS\\");
+      assert.equal(s.isTrusted("c:/ws"), true);
+    } else {
+      s.trust("/tmp/tide-trust-case/");
+      assert.equal(s.isTrusted("/tmp/tide-trust-case"), true);
+      assert.equal(s.isTrusted("/tmp/Tide-trust-case"), false, "POSIX 路径不应强行忽略大小写");
+    }
   });
 
   test("父目录的信任向下继承，反过来不成立", () => {

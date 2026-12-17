@@ -624,3 +624,39 @@ describe("🔴 第 38 项 · 自动配 Shift+Enter 失败必须给出原因", ()
     }
   });
 });
+
+describe("配置向导 · 输入提前关闭", () => {
+  test("stdin 被关闭时给出人话并退出，不挂着也不报 unsettled top-level await", async () => {
+    const dataRoot = tempDir("tide-onboard-eof-data-");
+    const ws = tempDir("tide-onboard-eof-ws-");
+    const child = spawn(process.execPath, ["src/cli.ts", "setup", "--cwd", ws], {
+      cwd: process.cwd(),
+      env: childEnv(dataRoot, ws),
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (b: Buffer) => {
+      stdout += b.toString("utf8");
+    });
+    child.stderr.on("data", (b: Buffer) => {
+      stderr += b.toString("utf8");
+    });
+    child.stdin.end();
+    const code = await new Promise<number | null>((resolve) => {
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        resolve(null);
+      }, 10_000);
+      child.on("close", () => {
+        clearTimeout(timer);
+        resolve(child.exitCode);
+      });
+    });
+
+    assert.notEqual(code, null, "不能挂死等一个永远不会来的回答");
+    assert.notEqual(code, 0, "向导没走完就该是失败退出");
+    assert.match(stdout + stderr, /需要交互输入/, "要说清是输入提前结束，不是内部错误");
+    assert.doesNotMatch(stdout + stderr, /unsettled top-level await/);
+  });
+});

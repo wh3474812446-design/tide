@@ -16,6 +16,7 @@
 
 import { createInterface } from "node:readline/promises";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { ErrorKind, TideError } from "../errors.ts";
 import { log } from "../log/logger.ts";
 import { paths } from "../paths.ts";
 import type { ModelConfig, Settings } from "../config/settings.ts";
@@ -73,13 +74,53 @@ export function needsOnboarding(settings: Settings): boolean {
 
 export async function runOnboarding(workspaceRoot: string): Promise<OnboardingResult> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const ask = async (question: string, fallback = ""): Promise<string> => {
-    const answer = (await rl.question(question)).trim();
+  let inputClosed = false;
+  rl.once("close", () => {
+    inputClosed = true;
+  });
+  /**
+   * 输入被 Ctrl+D 或管道提前关闭时，`rl.question()` 的 Promise 不会 settle。
+   * 顶层 await 会挂住，Node 最终只打一条 "unsettled top-level await" 并退 13。
+   * 这既不是用户能看懂的提示，也把「没配成」伪装成了内部异常。
+   * 这里把关闭变成明确的错误，交给 CLI 顶层的错误出口说明下一步。
+   */
+  const askRaw = (prompt: string): Promise<string> => {
+    const closedError = (): TideError =>
+      new TideError(ErrorKind.Configuration, "配置向导需要交互输入，但输入已经结束（stdin 关闭）", {
+        guidance: "请在终端里运行 `tide setup`，按提示回答。非交互环境请先写好 settings.json 和 credentials.json。",
+      });
+    if (inputClosed) return Promise.reject(closedError());
+    return new Promise<string>((resolve, reject) => {
+      let settled = false;
+      const onClose = (): void => {
+        if (settled) return;
+        settled = true;
+        reject(closedError());
+      };
+      rl.once("close", onClose);
+      rl.question(prompt).then(
+        (value) => {
+          if (settled) return;
+          settled = true;
+          rl.off("close", onClose);
+          resolve(value);
+        },
+        (err: unknown) => {
+          if (settled) return;
+          settled = true;
+          rl.off("close", onClose);
+          reject(err);
+        },
+      );
+    });
+  };
+  const ask = async (prompt: string, fallback = ""): Promise<string> => {
+    const answer = (await askRaw(prompt)).trim();
     return answer === "" ? fallback : answer;
   };
-  const confirm = async (question: string, defaultYes = true): Promise<boolean> => {
+  const confirm = async (prompt: string, defaultYes = true): Promise<boolean> => {
     const suffix = defaultYes ? "[Y/n] " : "[y/N] ";
-    const answer = (await rl.question(`${question} ${suffix}`)).trim().toLowerCase();
+    const answer = (await askRaw(`${prompt} ${suffix}`)).trim().toLowerCase();
     if (answer === "") return defaultYes;
     return answer === "y" || answer === "yes" || answer === "是";
   };

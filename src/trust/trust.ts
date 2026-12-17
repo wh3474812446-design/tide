@@ -54,9 +54,10 @@ function readTrustFile(file: string): TrustFile {
   }
 }
 
-/** 路径比较要归一：`C:\ws` 和 `c:/ws/` 是同一个目录。 */
+/** 路径比较要归一：去掉末尾分隔符；Windows 路径大小写不敏感，POSIX 路径区分大小写。 */
 function normalize(dir: string): string {
-  return resolve(dir).replace(/[\\/]+$/, "").toLowerCase();
+  const abs = resolve(dir).replace(/[\\/]+$/, "");
+  return process.platform === "win32" ? abs.toLowerCase() : abs;
 }
 
 export class TrustStore {

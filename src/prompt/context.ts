@@ -133,6 +133,7 @@ export function buildPromptContext(registry: Registry, env: PromptEnvironment): 
   }
 
   const isWindows = platform() === "win32";
+  const osName = isWindows ? "Windows" : platform() === "darwin" ? "macOS" : platform();
   const features = env.features ?? ALL_FEATURES_OFF;
   const memory = env.memory ?? { dir: "", index: "", indexTruncated: false };
 
@@ -153,7 +154,7 @@ export function buildPromptContext(registry: Registry, env: PromptEnvironment): 
       workspace: env.workspaceRoot,
       today: env.today,
       model: env.model,
-      os: isWindows ? `Windows（${release()}）` : `${platform()}（${release()}）`,
+      os: `${osName}（${release()}）`,
       // 第 78b 项那三个平台开关。
       is_windows: isWindows,
       /** 这个 shell 是不是要用 `;` 串命令（cmd.exe 用 `&&`，所以是 false）。 */

@@ -52,7 +52,10 @@ after(() => {
 });
 
 function parse(text: string) {
-  return parseAgentDefinition(text, { file: "C:\\ws\\.tide\\agents\\测试.md", scope: AgentScope.Project });
+  return parseAgentDefinition(text, {
+    file: join("ws", ".tide", "agents", "测试.md"),
+    scope: AgentScope.Project,
+  });
 }
 
 function agent(over: Partial<AgentDefinition> = {}): AgentDefinition {

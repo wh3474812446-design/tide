@@ -113,6 +113,38 @@ describe("第 188 项 · 权限闸的共用判定", () => {
     assert.equal(g.asked.length, 1, "该弹一次窗");
   });
 
+  test("权限请求带上写入内容/差异的 detail——弹窗能看见实际后果，而不是只有摘要", async () => {
+    const g = gate({ answer: "allow_once" });
+    const content = "x".repeat(5000);
+    await checkToolPermission(
+      g.deps,
+      call("write_file", { path: join(work, "a.txt"), content }),
+      PermissionMode.Default,
+    );
+    const write = g.asked[0];
+    assert.equal(write?.detail?.["kind"], "write_file");
+    assert.equal(write?.detail?.["path"], join(work, "a.txt"));
+    assert.equal(write?.detail?.["contentLength"], 5000);
+    assert.equal(write?.detail?.["contentTruncated"], true);
+    assert.equal((write?.detail?.["content"] as string).length, 4000);
+
+    await checkToolPermission(
+      g.deps,
+      call("edit_file", {
+        path: join(work, "a.txt"),
+        old_text: "old",
+        new_text: "new",
+        replace_all: true,
+      }),
+      PermissionMode.Default,
+    );
+    const edit = g.asked[1];
+    assert.equal(edit?.detail?.["kind"], "edit_file");
+    assert.equal(edit?.detail?.["oldText"], "old");
+    assert.equal(edit?.detail?.["newText"], "new");
+    assert.equal(edit?.detail?.["replaceAll"], true);
+  });
+
   test("🔴 子助手的请求要在弹窗上标明是谁在要", async () => {
     const g = gate({ answer: "allow_once" });
     await checkToolPermission(

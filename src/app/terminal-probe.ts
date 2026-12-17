@@ -165,10 +165,15 @@ function probeShiftEnter(): ShiftEnterStatus {
      * 终端太多，能不能区分 Shift+Enter 取决于它发不发 CSI-u／modifyOtherKeys。
      * 报一个乐观的假结论，用户配不上多行输入时会**照着这份诊断排除掉真正的原因**。
      */
+    const isMac = process.platform === "darwin";
     return {
       distinguishable: undefined,
-      why: "不是 Windows Terminal，这里探不出来",
-      fix: "在输入框里按一次 Shift+Enter：能换行就是可区分的",
+      why: isMac
+        ? "macOS 终端对 Shift+Enter 的发送方式不统一，这里探不出来"
+        : "不是 Windows Terminal，这里探不出来",
+      fix: isMac
+        ? "在输入框里试 Shift+Enter（也可试 Option+Enter）：能换行就是可用；Tide 两种都接受"
+        : "在输入框里按一次 Shift+Enter：能换行就是可区分的",
     };
   }
 

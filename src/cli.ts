@@ -6,8 +6,8 @@
  */
 
 import { parseArgs } from "node:util";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { delimiter, join } from "node:path";
 import { configureHardFail, toTideError, TideError, ErrorKind } from "./errors.ts";
 import { parseRule, type PermissionRule } from "./permission/rules.ts";
 import { parseOutputFormat, clampBestOfN, ExitCode, type HeadlessRequest } from "./app/headless.ts";
@@ -26,6 +26,8 @@ const HELP = `Tide v${VERSION} —— 自用终端编程 Agent
 
 用法：
   tide                 启动交互会话（阶段 6 起可用）
+  tide web             启动本地网页控制台（默认随机端口，只绑定本机）
+  tide web --port 4317 --open  指定端口并打开默认浏览器
   tide doctor          自检：路径、配置、密钥、随包二进制、入口在不在 PATH 里
   tide setup           重跑首次配置向导（换模型、补密钥、配 Shift+Enter）
   tide memory clear    清记忆（要显式指定 --sessions|--project|--global|--all）
@@ -107,6 +109,37 @@ function parseToolList(raw: string | undefined): string[] | undefined {
     .map((s) => s.trim())
     .filter((s) => s !== "");
   return names.length > 0 ? names : undefined;
+}
+
+/**
+ * 入口目录在 PATH 里，或者 PATH 里有一个指向本安装的 `tide` 软链。
+ *
+ * macOS 安装器把 `~/.local/bin/tide` 软链到 `bin/tide.mjs`，不会把整段
+ * bin 目录塞进 PATH。只看目录字符串相等会报假警，把已经装好的 Mac 说成没装好。
+ */
+function entryIsInPath(binDir: string): boolean {
+  const isWin = process.platform === "win32";
+  const normalize = (p: string): string =>
+    isWin ? p.trim().replace(/\\+$/, "").toLowerCase() : p.trim().replace(/\/+$/, "");
+  const entries = (process.env.PATH ?? "").split(delimiter);
+  const target = normalize(binDir);
+  if (entries.some((entry) => entry.trim() !== "" && normalize(entry) === target)) return true;
+  if (isWin) return false;
+
+  let expected: string;
+  try {
+    expected = realpathSync(join(binDir, "tide.mjs"));
+  } catch {
+    return false;
+  }
+  return entries.some((entry) => {
+    if (entry.trim() === "") return false;
+    try {
+      return realpathSync(join(entry.trim(), "tide")) === expected;
+    } catch {
+      return false;
+    }
+  });
 }
 
 function runDoctor(cwd: string): number {
@@ -242,43 +275,40 @@ function runDoctor(cwd: string): number {
    * 不是注册表里那份：用户体验到的「敲 tide 有没有反应」取决于前者。
    * （注册表那份由安装器写完当场读回验证，见 `scripts/install.ps1` 第 ④ 步。）
    *
-   * ⚠️ **只在 Windows 上查**：分隔符和大小写规则都是 Windows 的，别的平台照这套
-   * 判一定报假警——而「自检工具报假警比不自检更坏」，它会让人去改一份本来没问题的配置。
+   * 分隔符和大小写规则按平台分别处理：Windows 用 `;` 且忽略大小写，
+   * macOS/Linux 用 `:` 且区分大小写。以前只在 Windows 上查，结果在 macOS 上
+   * 即使入口目录已经在 PATH 里也不会报 ✓，等于把这条诊断整段跳过了。
    */
-  if (process.platform === "win32") {
-    lines.push("");
-    lines.push("【入口】");
-    const binDir = join(paths.installRoot, "bin");
-    // 规范化口径和 install.ps1 的 Get-NormalizedPath 保持一致：去尾反斜杠 + 转小写。
-    const normalize = (p: string): string => p.trim().replace(/\\+$/, "").toLowerCase();
-    const target = normalize(binDir);
-    const inPath = (process.env.PATH ?? "")
-      .split(";")
-      .some((entry) => entry.trim() !== "" && normalize(entry) === target);
+  lines.push("");
+  lines.push("【入口】");
+  const binDir = join(paths.installRoot, "bin");
+  const isWin = process.platform === "win32";
+  const inPath = entryIsInPath(binDir);
 
-    if (inPath) {
-      lines.push(`  ✓ 入口目录在 PATH 里  ${binDir}`);
-    } else {
-      /**
-       * 🔴 **⚠ 而不是 ✗，不计入 `problems`**——照「探测不许把 doctor 的退出码带偏」
-       * 那条测试（`cli.test.ts`）定的规矩：不是故障的东西不许带偏退出码，
-       * 否则好好的机器上 `tide doctor` 会报失败。
-       *
-       * 这一条尤其不能算故障：你**正在用 Tide 跑这次自检**，它显然是好的。
-       * 而合法地走到这里的路至少有三条，其中两条完全正常：
-       *   · 开发时直接 `node src/cli.ts doctor` 跑的——根本没打算进 PATH
-       *   · 刚装完还没重开终端——注册表写好了，这个窗口的快照还是旧的
-       *   · PATH 里那条真的坏了（改过目录名／挪过位置）——只有这条要修
-       * 分不清是哪条，就不能替他判定成故障。
-       */
-      lines.push(`  ⚠ 入口目录不在这个终端的 PATH 里：${binDir}`);
-      lines.push("    敲 tide 会说找不到命令（这次跑得起来，是因为绕开了 PATH）。");
-      lines.push("    刚装完还没重开终端 / 开发时直接跑源码的话，这条是正常的。");
-      lines.push("    真要修：重跑一次安装器，它会顺手清掉 PATH 里指向空气的旧条目。");
-      lines.push(
-        `      powershell -ExecutionPolicy Bypass -File "${join(paths.installRoot, "scripts", "install.ps1")}"`,
-      );
-    }
+  if (inPath) {
+    lines.push(`  ✓ 入口目录在 PATH 里  ${binDir}`);
+  } else {
+    /**
+     * 🔴 **⚠ 而不是 ✗，不计入 `problems`**——照「探测不许把 doctor 的退出码带偏」
+     * 那条测试（`cli.test.ts`）定的规矩：不是故障的东西不许带偏退出码，
+     * 否则好好的机器上 `tide doctor` 会报失败。
+     *
+     * 这一条尤其不能算故障：你**正在用 Tide 跑这次自检**，它显然是好的。
+     * 而合法地走到这里的路至少有三条，其中两条完全正常：
+     *   · 开发时直接 `node src/cli.ts doctor` 跑的——根本没打算进 PATH
+     *   · 刚装完还没重开终端——PATH 写好了，这个窗口的快照还是旧的
+     *   · PATH 里那条真的坏了（改过目录名／挪过位置）——只有这条要修
+     * 分不清是哪条，就不能替他判定成故障。
+     */
+    lines.push(`  ⚠ 入口目录不在这个终端的 PATH 里：${binDir}`);
+    lines.push("    敲 tide 会说找不到命令（这次跑得起来，是因为绕开了 PATH）。");
+    lines.push("    刚装完还没重开终端 / 开发时直接跑源码的话，这条是正常的。");
+    lines.push("    真要修：重跑一次安装器，它会顺手清掉 PATH 里指向空气的旧条目。");
+    lines.push(
+      isWin
+        ? `      powershell -ExecutionPolicy Bypass -File "${join(paths.installRoot, "scripts", "install.ps1")}"`
+        : `      bash "${join(paths.installRoot, "scripts", "install.sh")}"`,
+    );
   }
 
   lines.push("");
@@ -377,6 +407,9 @@ async function main(argv: string[]): Promise<number> {
         version: { type: "boolean", short: "v" },
         "hard-fail": { type: "boolean" },
         cwd: { type: "string" },
+        // 本地网页控制台
+        port: { type: "string" },
+        open: { type: "boolean" },
         // ── 第 86 项：程序化调用 ──
         prompt: { type: "string", short: "p" },
         "output-format": { type: "string" },
@@ -431,6 +464,29 @@ async function main(argv: string[]): Promise<number> {
     // 第 97 项：重跑首启向导（改模型、补密钥、配 Shift+Enter 都走它）。
     const result = await runOnboarding(findWorkspaceRoot(cwd));
     return result.completed ? 0 : 1;
+  }
+
+  if (command === "web") {
+    if (!existsSync(cwd)) {
+      process.stderr.write(`✗ --cwd 指的目录不存在：${cwd}\n`);
+      return 65;
+    }
+    let port: number | undefined;
+    const rawPort = parsed.values.port;
+    if (rawPort !== undefined) {
+      const n = Number(rawPort);
+      if (!Number.isInteger(n) || n < 0 || n > 65535) {
+        process.stderr.write(`✗ --port 要是一个 0–65535 的整数，你给的是「${rawPort}」\n`);
+        return 64;
+      }
+      port = n;
+    }
+    const { runWebCommand } = await import("./web/server.ts");
+    return await runWebCommand({
+      cwd,
+      ...(port === undefined ? {} : { port }),
+      open: parsed.values.open === true,
+    });
   }
 
   if (command !== undefined) {

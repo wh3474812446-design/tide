@@ -160,7 +160,7 @@ describe("第 105 项 · 技能定义的字段全集", () => {
 
   test("name 缺省取目录名并规范化成小写连字符", () => {
     const { skill: s } = parse("---\ndescription: x\n---\n正文", {
-      dir: "C:\\ws\\.tide\\skills\\My Cool Skill",
+      dir: join("ws", ".tide", "skills", "My Cool Skill"),
     });
     assert.equal(s?.name, "my-cool-skill");
   });
@@ -383,7 +383,7 @@ describe("🔴 第 56 项 · 热加载", () => {
      * （第一版正是这么挂的。）
      */
     const FIXED_SECONDS = 1_700_000_000;
-    const file = putSkill(root, "提交", "---\ndescription: x\n---\n旧正文") + "\\SKILL.md";
+    const file = join(putSkill(root, "提交", "---\ndescription: x\n---\n旧正文"), "SKILL.md");
     utimesSync(file, FIXED_SECONDS, FIXED_SECONDS);
 
     const first = discoverSkills(scan(root));

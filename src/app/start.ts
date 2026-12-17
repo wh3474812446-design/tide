@@ -131,7 +131,7 @@ import {
   parseRulesFromSettings,
 } from "../permission/engine.ts";
 import type { PermissionRule } from "../permission/rules.ts";
-import { runInkUi, type RunningUi } from "../ui/run.ts";
+import { runInkUi, type RunningUi, type RunUiOptions } from "../ui/run.ts";
 import { makeModelCommand } from "../commands/model.ts";
 import {
   applyModelSwitch,
@@ -201,6 +201,11 @@ export interface StartOptions {
   cliPermissionRules?: PermissionRule[];
   /** 第 86 项：工具白名单／黑名单。 */
   toolFilter?: ToolFilter;
+  /**
+   * 本地网页控制台（src/web/ui.ts）替代 Ink 的装配口。
+   * 给了它就不要求 stdout 是 TTY；其余启动路径、AgentLoop、权限和工具一条都不分叉。
+   */
+  uiFactory?: (options: RunUiOptions) => RunningUi;
 }
 
 /** 恢复一个会话；`new` 档返回 undefined（由调用方去 create）。 */
@@ -248,7 +253,7 @@ export async function startInteractive(options: StartOptions): Promise<number> {
   // （冒烟测试就是在这上面栽的，见 scripts/smoke.mjs。）
   //
   // 程序化调用**不受这条限制**：它本来就是给管道和脚本用的，没有 TTY 是常态。
-  if (headless === undefined && !process.stdout.isTTY) {
+  if (headless === undefined && options.uiFactory === undefined && !process.stdout.isTTY) {
     process.stderr.write(
       [
         "✗ 当前不是交互终端（输出被重定向或管道接走了），交互界面起不来。",
@@ -327,6 +332,13 @@ export async function startInteractive(options: StartOptions): Promise<number> {
 
   // 第 97 项：一个模型都没配就先走首启向导。
   if (needsOnboarding(loaded.settings)) {
+    if (options.uiFactory !== undefined) {
+      throw new TideError(
+        ErrorKind.Configuration,
+        "Tide 还没有配置模型，暂时不能启动网页端。",
+        { guidance: "请先在终端运行 `tide setup` 完成模型和 API key 配置，再回来启动 `tide web`。" },
+      );
+    }
     const result = await runOnboarding(loaded.workspaceRoot);
     if (!result.completed) return 1;
     loaded = loadSettings({ cwd: options.cwd });
@@ -2187,7 +2199,7 @@ export async function startInteractive(options: StartOptions): Promise<number> {
   /** 🔴 第 254 项：`/reset` 之后要重起进首启向导。 */
   let restartAfterReset = false;
 
-  const running = headlessUi ?? runInkUi({
+  const uiOptions: RunUiOptions = {
     contextWindow: active.config.contextWindow,
     pasteStore,
     history: historyPort,
@@ -2332,7 +2344,9 @@ export async function startInteractive(options: StartOptions): Promise<number> {
           });
         });
     },
-  });
+  };
+
+  const running = headlessUi ?? (options.uiFactory ? options.uiFactory(uiOptions) : runInkUi(uiOptions));
 
   /**
    * 第 43 + 45.1 + 184 项：收工前的验收流水线。

@@ -86,7 +86,7 @@ export async function checkToolPermission(
   options: GateOptions = {},
 ): Promise<string | undefined> {
   const caps = deps.capabilities(call.toolName);
-  const { argText, writePaths, cwd } = describeCallForPermission(call);
+  const { argText, writePaths, cwd, detail } = describeCallForPermission(call);
 
   const decision = deps.engine.decide({
     toolName: call.toolName,
@@ -238,7 +238,10 @@ export async function checkToolPermission(
 
   // Ask：走第 1.1 项那个一问一答的口子。
   const displayName = deps.displayName(call.toolName);
-  const request = deps.engine.toRequest(call.toolName, displayName, argText, decision);
+  const request: PermissionRequest = {
+    ...deps.engine.toRequest(call.toolName, displayName, argText, decision),
+    ...(detail === undefined ? {} : { detail }),
+  };
 
   const finalRequest: PermissionRequest =
     onBehalfOf === undefined

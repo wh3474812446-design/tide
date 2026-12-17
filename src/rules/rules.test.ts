@@ -169,7 +169,11 @@ describe("第 76d 项 · 层级：越深越后、冲突时深的胜出", () => {
    * **而 `D:\other` 自己不在结果里 → 那儿的规则静默不加载**。
    * 触发路径很正常：`--cwd` 指到另一个盘。
    */
-  test("🔴 跨盘时也只看它自己（不许拼出 C:\\proj\\D:\\other 这种鬼路径）", () => {
+  test("🔴 跨盘时也只看它自己（不许拼出 C:\\proj\\D:\\other 这种鬼路径）", (t) => {
+    if (process.platform !== "win32") {
+      t.skip("跨盘符是 Windows 的 path 语义；POSIX 上由「工作区外只看自己」覆盖");
+      return;
+    }
     // 用纯字符串路径，不碰真实文件系统——判据是路径运算，不依赖盘符真的存在。
     const levels = levelsBetween("C:\\proj", "D:\\other");
     assert.deepEqual(

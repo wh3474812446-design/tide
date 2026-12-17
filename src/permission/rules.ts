@@ -507,7 +507,10 @@ const IMMUNE_PATTERNS: Array<{ pattern: RegExp; why: string }> = [
   { pattern: /(^|[\\/])\.tide([\\/]|$)/i, why: "那是 Tide 自己的配置目录" },
   { pattern: /(^|[\\/])\.ssh([\\/]|$)/i, why: "那是 SSH 私钥目录" },
   { pattern: /(^|[\\/])\.aws([\\/]|$)/i, why: "那是云凭据目录" },
-  { pattern: /\.(bashrc|zshrc|bash_profile|profile)$/i, why: "改 shell 配置会影响之后所有命令" },
+  {
+    pattern: /\.(bashrc|zshrc|zprofile|zshenv|zlogin|bash_profile|profile)$/i,
+    why: "改 shell 配置会影响之后所有命令",
+  },
   { pattern: /Microsoft\.PowerShell_profile\.ps1$/i, why: "改 PowerShell 配置会影响之后所有命令" },
   /**
    * 🔴 **这一条 2026-08-04 第三轮补过两处漏**，两处都是"表列得不全"：
@@ -615,10 +618,8 @@ export function resolveLinks(path: string, base: string): string | undefined {
  * 也能算出真实落点。彻底解不出来（盘符没了之类）就退回绝对形式——
  * 那和现在的行为一致，不会更差。
  */
-export function resolveWriteTarget(path: string, base: string): string {
-  const cleaned = stripQuotes(path).trim();
-  if (cleaned === "") return path;
-  const abs = resolve(isAbsolute(cleaned) ? cleaned : join(base, cleaned));
+export function canonicalizePath(path: string, base: string): string {
+  const abs = resolve(isAbsolute(path) ? path : join(base, path));
   /** 已经走过、还没解析的那几段，从里往外攒。 */
   const tail: string[] = [];
   let cursor = abs;
@@ -634,6 +635,13 @@ export function resolveWriteTarget(path: string, base: string): string {
       cursor = parent;
     }
   }
+}
+
+/** 命令参数或规则文本里的路径：先剥掉包裹引号，再解析真实落点。 */
+export function resolveWriteTarget(path: string, base: string): string {
+  const cleaned = stripQuotes(path).trim();
+  if (cleaned === "") return path;
+  return canonicalizePath(cleaned, base);
 }
 
 export function checkImmune(text: string): { immune: boolean; why?: string } {

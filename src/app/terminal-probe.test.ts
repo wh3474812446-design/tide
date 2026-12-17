@@ -108,7 +108,9 @@ describe("🔴 第 171 项 · 剪贴板三路径", () => {
     const saved = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
     Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
     try {
-      const osc = detectClipboard().paths.find((p) => p.path === ClipboardPath.Osc52);
+      const osc = withEnv({ TERM: "xterm-256color" }, () =>
+        detectClipboard().paths.find((p) => p.path === ClipboardPath.Osc52),
+      );
       assert.ok(osc);
       assert.equal(osc.available, true, "前提：顶成 TTY 之后这条该算「可以试」");
       assert.match(

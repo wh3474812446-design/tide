@@ -17,9 +17,9 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { after, describe, test } from "node:test";
 
 const temps: string[] = [];
@@ -246,9 +246,17 @@ describe("🔴 `tide doctor` · 退出码要能给脚本用", () => {
      * 刚装完还没重开终端），算成故障的话这两种情况下都会在好机器上报失败。
      */
     const withoutTide = (process.env.PATH ?? "")
-      .split(";")
-      .filter((p) => !p.toLowerCase().includes("tide"))
-      .join(";");
+      .split(delimiter)
+      .filter((p) => {
+        if (p.toLowerCase().includes("tide")) return false;
+        try {
+          // 安装后的 ~/.local/bin/tide 是软链，目录名本身不含 tide，也要摘掉。
+          return !existsSync(join(p, "tide"));
+        } catch {
+          return true;
+        }
+      })
+      .join(delimiter);
 
     const r = runCli(["doctor"], {
       settings: GOOD_SETTINGS,
@@ -274,11 +282,29 @@ describe("🔴 `tide doctor` · 退出码要能给脚本用", () => {
     const r = runCli(["doctor"], {
       settings: GOOD_SETTINGS,
       credentials: { apiKeys: { 甲: "sk-x" } },
-      env: { PATH: `${binDir};${process.env.PATH ?? ""}` },
+      env: { PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}` },
     });
 
     assert.equal(r.code, 0);
     assert.match(r.screen, /✓ 入口目录在 PATH 里/, "🔴 认不出来的话，这个检查等于没做");
+  });
+
+  test("macOS 安装器的 tide 软链也要认出来", (t) => {
+    if (process.platform === "win32") {
+      t.skip("~/.local/bin 的软链入口是 macOS/POSIX 的安装方式");
+      return;
+    }
+    const linkDir = mkdtempSync(join(tmpdir(), "tide-cli-path-link-"));
+    temps.push(linkDir);
+    symlinkSync(join(process.cwd(), "bin", "tide.mjs"), join(linkDir, "tide"));
+    const r = runCli(["doctor"], {
+      settings: GOOD_SETTINGS,
+      credentials: { apiKeys: { 甲: "sk-x" } },
+      env: { PATH: `${linkDir}${delimiter}${process.env.PATH ?? ""}` },
+    });
+
+    assert.equal(r.code, 0, `应当通过，实际输出：\n${r.screen}`);
+    assert.match(r.screen, /✓ 入口目录在 PATH 里/, "通过 PATH 里的 tide 软链执行也算入口可用");
   });
 
   test("要打出路径和运行环境——查问题时第一件事就是确认它认的是哪个目录", () => {

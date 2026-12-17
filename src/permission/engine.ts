@@ -22,6 +22,7 @@ import { paths, projectSlug } from "../paths.ts";
 import { PermissionMode, type PermissionRequest } from "../core/port.ts";
 import {
   RuleAction,
+  canonicalizePath,
   checkDangerous,
   checkImmune,
   decideByRules,
@@ -171,7 +172,9 @@ export class GrantStore {
 /** 两个路径是不是同一个文件。Windows 上大小写不敏感。 */
 function samePath(a: string, b: string): boolean {
   const norm = (p: string): string => {
-    const abs = resolve(p);
+    // macOS 的 /tmp、/var 等常用目录本身是符号链接（/private/tmp、/private/var）。
+    // 权限判定必须拿真实落点比较，否则同一文件换个写法就会被判成「工作区外」。
+    const abs = canonicalizePath(p, process.cwd());
     return process.platform === "win32" ? abs.toLowerCase() : abs;
   };
   return norm(a) === norm(b);
@@ -198,11 +201,16 @@ export class PermissionEngine {
   private readonly planFile: string | undefined;
 
   constructor(options: PermissionEngineOptions) {
-    this.workspaceRoot = resolve(options.workspaceRoot);
+    this.workspaceRoot = canonicalizePath(options.workspaceRoot, process.cwd());
     this.rules = options.rules ?? [];
-    this.extraWritableDirs = (options.extraWritableDirs ?? []).map((d) => resolve(d));
+    this.extraWritableDirs = (options.extraWritableDirs ?? []).map((d) =>
+      canonicalizePath(d, process.cwd()),
+    );
     this.grants = options.grants ?? new GrantStore(options.workspaceRoot);
-    this.planFile = options.planFile === undefined ? undefined : resolve(options.planFile);
+    this.planFile =
+      options.planFile === undefined
+        ? undefined
+        : canonicalizePath(options.planFile, process.cwd());
     this.warnOnBroadRules();
     this.detectShadowedRules();
   }
@@ -254,7 +262,7 @@ export class PermissionEngine {
 
   /** 第 135 项：路径是否在可写范围内（工作区 + 声明的扩展目录）。 */
   isWritablePath(path: string, base?: string): boolean {
-    const abs = isAbsolute(path) ? resolve(path) : resolve(base ?? this.workspaceRoot, path);
+    const abs = canonicalizePath(path, base ?? this.workspaceRoot);
     const roots = [this.workspaceRoot, ...this.extraWritableDirs];
     return roots.some((root) => {
       const rel = relative(root, abs);
@@ -886,7 +894,7 @@ export class PermissionEngine {
 export function describeCallForPermission(call: {
   toolName: string;
   argumentsJson: string;
-}): { argText: string; writePaths: string[]; cwd?: string } {
+}): { argText: string; writePaths: string[]; cwd?: string; detail?: Record<string, unknown> } {
   let args: Record<string, unknown>;
   try {
     args = JSON.parse(call.argumentsJson) as Record<string, unknown>;
@@ -899,6 +907,17 @@ export function describeCallForPermission(call: {
   const str = (key: string): string | undefined =>
     typeof args[key] === "string" ? (args[key] as string) : undefined;
 
+  /**
+   * 弹窗要给用户看的是「这次真的会做什么」，而不只是一句摘要。
+   * 详情走 PermissionRequest.detail（UiPort 一直有这个字段，但此前没有生产者）；
+   * 大文本只截前 4000 个字符，并明确标出截断，避免把几十万字塞进一次 SSE。
+   */
+  const detailLimit = 4000;
+  const clip = (value: unknown): { text: string; length: number; truncated: boolean } => {
+    const text = typeof value === "string" ? value : "";
+    return { text: text.slice(0, detailLimit), length: text.length, truncated: text.length > detailLimit };
+  };
+
   switch (call.toolName) {
     /**
      * 🔴 第 218 项：`cwd` 必须跟着交出去。
@@ -910,16 +929,54 @@ export function describeCallForPermission(call: {
     case "run_command":
     case "powershell": {
       const cwd = str("cwd");
+      const command = clip(str("command") ?? "");
       return {
         argText: str("command") ?? "",
         writePaths: [],
         ...(cwd === undefined || cwd === "" ? {} : { cwd }),
+        detail: {
+          kind: "command",
+          command: command.text,
+          commandLength: command.length,
+          commandTruncated: command.truncated,
+          ...(cwd === undefined || cwd === "" ? {} : { cwd }),
+        },
       };
     }
-    case "edit_file":
+    case "edit_file": {
+      const path = str("path") ?? "";
+      const oldText = clip(str("old_text") ?? "");
+      const newText = clip(str("new_text") ?? "");
+      return {
+        argText: path,
+        writePaths: path === "" ? [] : [path],
+        detail: {
+          kind: "edit_file",
+          path,
+          oldText: oldText.text,
+          oldTextLength: oldText.length,
+          oldTextTruncated: oldText.truncated,
+          newText: newText.text,
+          newTextLength: newText.length,
+          newTextTruncated: newText.truncated,
+          replaceAll: args["replace_all"] === true,
+        },
+      };
+    }
     case "write_file": {
       const path = str("path") ?? "";
-      return { argText: path, writePaths: path === "" ? [] : [path] };
+      const content = clip(str("content") ?? "");
+      return {
+        argText: path,
+        writePaths: path === "" ? [] : [path],
+        detail: {
+          kind: "write_file",
+          path,
+          content: content.text,
+          contentLength: content.length,
+          contentTruncated: content.truncated,
+        },
+      };
     }
     case "read_file":
     case "glob_files":
@@ -942,12 +999,13 @@ export function describeCallForPermission(call: {
      */
     case "web_fetch": {
       const url = str("url") ?? "";
+      const detail = { kind: "web_fetch", url };
       try {
-        return { argText: `domain:${new URL(url).hostname}`, writePaths: [] };
+        return { argText: `domain:${new URL(url).hostname}`, writePaths: [], detail };
       } catch {
         // 网址都解析不了：原样当匹配文本。它匹配不到任何 domain 规则，
         // 于是落到「问用户」那一档——比猜一个域名安全。
-        return { argText: url, writePaths: [] };
+        return { argText: url, writePaths: [], detail };
       }
     }
     default: {

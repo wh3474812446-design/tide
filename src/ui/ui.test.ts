@@ -380,6 +380,34 @@ describe("第 0.2 项 · 方案 B 的界面能渲染出来", () => {
   });
 });
 
+describe("macOS 终端 · 多行输入不误提交", () => {
+  test("Shift+Enter 与 Option+Enter 插入换行，普通 Enter 才提交", async () => {
+    const sent: string[] = [];
+    const { stdout, instance, stdin } = renderApp({
+      onInput: (text) => {
+        sent.push(text);
+        return { kind: "sent" as const };
+      },
+    });
+    await settled(stdout);
+
+    // Shift+Enter（CSI-u）与 Option+Enter（iTerm2/Terminal.app 常见的 ESC+CR）。
+    await press(
+      stdin,
+      stdout,
+      "第一行",
+      `${ESC_CHAR}[13;2u`,
+      "第二行",
+      `${ESC_CHAR}\r`,
+      "第三行",
+      "\r",
+    );
+
+    assert.deepEqual(sent, ["第一行\n第二行\n第三行"], "两个换行键都该插入换行，最后一次 Enter 才发送");
+    instance.unmount();
+  });
+});
+
 describe("🔴 第 80 项 · 用量条总宽度严格不变（防布局抖动）", () => {
   test("🔴 token 数从个位跳到百万位，格式化出来的宽度必须恒定", () => {
     // 定宽是在 formatTokens 里保证的，直接测它——

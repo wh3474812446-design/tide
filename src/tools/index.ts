@@ -93,8 +93,14 @@ export function createRegistry(
     .register(makeGlobTool())
     .register(makeSearchTool())
     // 第 129 项：后台运行。没接总台时这两个工具的 `background` 参数会明确报错。
-    .register(makeRunCommandTool(env.background))
-    .register(makePowerShellTool(env.background));
+    .register(makeRunCommandTool(env.background));
+
+  // PowerShell 只属于 Windows。以前虽然在 schemas() 里用 availableIn 摘掉了它，
+  // 但注册表里仍留着这个种类，提示词上下文便会误以为当前平台有 powershell 工具。
+  // 只在 Windows 注册，让工具清单和提示词里的能力判断保持一致。
+  if (process.platform === "win32") {
+    registry.register(makePowerShellTool(env.background));
+  }
 
   // 第 82 项：待办清单。没传 store 就不注册这个工具（测试里会这样）。
   if (env.todos) registry.register(makeTodoTool(env.todos));

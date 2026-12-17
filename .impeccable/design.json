@@ -1,0 +1,930 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T21:41:21Z",
+  "title": "Design System: Tide Web Console",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "White Canvas",
+        "canonical": "#fcfcfc",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "surface-soft": {
+        "role": "neutral",
+        "displayName": "Soft Surface",
+        "canonical": "#f4f4f4",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Surface",
+        "canonical": "#f7f7f7",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "surface-selected": {
+        "role": "neutral",
+        "displayName": "Selected Surface",
+        "canonical": "#ececec",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Hover Surface",
+        "canonical": "#efefef",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Neutral Hairline",
+        "canonical": "#e5e5e5",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#d9d9d9",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "line-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Hairline",
+        "canonical": "#e8e8e8",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#0d0d0d",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#1a1a1a",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#5d5d5d",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6b6b6b",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#8f8f8f",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Action Black",
+        "canonical": "#0d0d0d",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Action Hover",
+        "canonical": "#333333",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Ring",
+        "canonical": "#6b6b6b",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-hover": {
+        "role": "neutral",
+        "displayName": "Border Hover",
+        "canonical": "#bfbfbf",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-active": {
+        "role": "neutral",
+        "displayName": "Border Active",
+        "canonical": "#c7c7c7",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-control": {
+        "role": "neutral",
+        "displayName": "Border Control",
+        "canonical": "#d0d0d0",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-ring": {
+        "role": "neutral",
+        "displayName": "Border Ring",
+        "canonical": "#d4d4d4",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-soft": {
+        "role": "neutral",
+        "displayName": "Border Soft",
+        "canonical": "#bcbcbc",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "border-notice": {
+        "role": "neutral",
+        "displayName": "Border Notice",
+        "canonical": "#e0e0e0",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection",
+        "canonical": "#d7d7d7",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "disabled-ink": {
+        "role": "neutral",
+        "displayName": "Disabled Ink",
+        "canonical": "#b3b3b3",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "disabled-surface": {
+        "role": "neutral",
+        "displayName": "Disabled Surface",
+        "canonical": "#f0f0f0",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "strong-muted": {
+        "role": "neutral",
+        "displayName": "Strong Muted",
+        "canonical": "#9a9a9a",
+        "tonalRamp": [
+          "#242424",
+          "#3b3b3b",
+          "#545454",
+          "#6e6e6e",
+          "#8c8c8c",
+          "#adadad",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Quiet Danger",
+        "canonical": "#a64848",
+        "tonalRamp": [
+          "#2e1a1a",
+          "#4d2828",
+          "#713737",
+          "#974545",
+          "#b86161",
+          "#c99292",
+          "#ddc0c0",
+          "#f2e9e9"
+        ]
+      },
+      "danger-strong": {
+        "role": "semantic",
+        "displayName": "Danger Strong",
+        "canonical": "#8b3737",
+        "tonalRamp": [
+          "#2f1919",
+          "#4f2727",
+          "#743535",
+          "#9a4141",
+          "#bc5d5d",
+          "#cc8f8f",
+          "#debfbf",
+          "#f2e8e8"
+        ]
+      },
+      "danger-deep": {
+        "role": "semantic",
+        "displayName": "Danger Deep",
+        "canonical": "#813838",
+        "tonalRamp": [
+          "#2e1a1a",
+          "#4d2929",
+          "#713737",
+          "#964545",
+          "#b86161",
+          "#c99292",
+          "#ddc0c0",
+          "#f2e9e9"
+        ]
+      },
+      "danger-border": {
+        "role": "semantic",
+        "displayName": "Danger Border",
+        "canonical": "#eacccc",
+        "tonalRamp": [
+          "#2e1919",
+          "#4e2727",
+          "#723636",
+          "#994343",
+          "#ba5e5e",
+          "#cb9090",
+          "#debfbf",
+          "#f2e8e8"
+        ]
+      },
+      "danger-bg": {
+        "role": "semantic",
+        "displayName": "Danger Bg",
+        "canonical": "#fcf2f1",
+        "tonalRamp": [
+          "#341613",
+          "#58221d",
+          "#832e25",
+          "#b1372b",
+          "#d45245",
+          "#db8880",
+          "#e6bbb7",
+          "#f5e7e6"
+        ]
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "Danger Soft",
+        "canonical": "#fffafa",
+        "tonalRamp": [
+          "#3d0a0a",
+          "#690d0d",
+          "#9d0b0b",
+          "#d50606",
+          "#fa1e1e",
+          "#f36868",
+          "#f3aaaa",
+          "#f9e1e1"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Quiet Warning",
+        "canonical": "#845b17",
+        "tonalRamp": [
+          "#362812",
+          "#5b431a",
+          "#876121",
+          "#b68025",
+          "#da9f3f",
+          "#dfba7c",
+          "#e8d5b5",
+          "#f5efe5"
+        ]
+      },
+      "warning-border": {
+        "role": "semantic",
+        "displayName": "Warning Border",
+        "canonical": "#f0dfbe",
+        "tonalRamp": [
+          "#342914",
+          "#57441e",
+          "#826327",
+          "#ae822d",
+          "#d1a247",
+          "#d9bb82",
+          "#e5d6b8",
+          "#f4efe6"
+        ]
+      },
+      "warning-bg": {
+        "role": "semantic",
+        "displayName": "Warning Bg",
+        "canonical": "#fff8e9",
+        "tonalRamp": [
+          "#3d2d0a",
+          "#694b0d",
+          "#9d6f0b",
+          "#d59306",
+          "#fab41e",
+          "#f3c768",
+          "#f3dcaa",
+          "#f9f1e1"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Quiet Success",
+        "canonical": "#2e7256",
+        "tonalRamp": [
+          "#192f26",
+          "#274e3e",
+          "#35735a",
+          "#429a75",
+          "#5dbb95",
+          "#90cbb3",
+          "#bfded1",
+          "#e8f2ee"
+        ]
+      },
+      "success-dot": {
+        "role": "semantic",
+        "displayName": "Success Dot",
+        "canonical": "#3d8974",
+        "tonalRamp": [
+          "#1a2d28",
+          "#294c43",
+          "#387061",
+          "#46957f",
+          "#62b79f",
+          "#93c8b9",
+          "#c1ddd5",
+          "#e9f2ef"
+        ]
+      },
+      "jelly-cap": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Cap",
+        "canonical": "#5387ba",
+        "tonalRamp": [
+          "#19242f",
+          "#273b4e",
+          "#355473",
+          "#416e9a",
+          "#5d8dbb",
+          "#90aecb",
+          "#bfcfde",
+          "#e8edf2"
+        ]
+      },
+      "jelly-gloss": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Gloss",
+        "canonical": "#8cb8e8",
+        "tonalRamp": [
+          "#132335",
+          "#1c3959",
+          "#245285",
+          "#296bb3",
+          "#4389d6",
+          "#7fabdc",
+          "#b6cde7",
+          "#e5edf5"
+        ]
+      },
+      "jelly-highlight": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Highlight",
+        "canonical": "#b9daf3",
+        "tonalRamp": [
+          "#122636",
+          "#1a3f5b",
+          "#215b88",
+          "#2478b7",
+          "#3e97da",
+          "#7cb4df",
+          "#b5d2e8",
+          "#e5eef5"
+        ]
+      },
+      "jelly-deep": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Deep",
+        "canonical": "#254a6e",
+        "tonalRamp": [
+          "#172430",
+          "#243b51",
+          "#305578",
+          "#3a6ea1",
+          "#568dc3",
+          "#8baed0",
+          "#bccfe1",
+          "#e7edf3"
+        ]
+      },
+      "jelly-skirt": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Skirt",
+        "canonical": "#4a79a8",
+        "tonalRamp": [
+          "#1a242e",
+          "#293b4d",
+          "#385470",
+          "#456e96",
+          "#618cb7",
+          "#92adc9",
+          "#c0cfdd",
+          "#e9edf2"
+        ]
+      },
+      "jelly-tentacle": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Tentacle",
+        "canonical": "#3a6490",
+        "tonalRamp": [
+          "#19232f",
+          "#273a4e",
+          "#355373",
+          "#426d9a",
+          "#5d8bbb",
+          "#90adcb",
+          "#bfcede",
+          "#e8edf2"
+        ]
+      },
+      "jelly-glint": {
+        "role": "accent",
+        "displayName": "Pixel Jelly Glint",
+        "canonical": "#eff9ff",
+        "tonalRamp": [
+          "#0a2a3d",
+          "#0d4669",
+          "#0b669d",
+          "#0688d5",
+          "#1ea8fa",
+          "#68bff3",
+          "#aad8f3",
+          "#e1f0f9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Empty-state display",
+        "purpose": "The greeting in a fresh thread."
+      },
+      "headline": {
+        "displayName": "Heading",
+        "purpose": "Markdown h2 and setup title."
+      },
+      "body": {
+        "displayName": "Reading body",
+        "purpose": "Assistant Markdown, user bubble, composer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, sidebar rows, dialog labels."
+      },
+      "wordmark": {
+        "displayName": "Tide wordmark",
+        "purpose": "Sans wordmark beside the pixel mark."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks, tool results and command hints."
+      },
+      "title": {
+        "displayName": "Top-bar title",
+        "purpose": "Workspace name and compact headings."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Phone setup title."
+      },
+      "mobile-display": {
+        "displayName": "Phone display",
+        "purpose": "Empty-state heading at 390px."
+      },
+      "small": {
+        "displayName": "Small copy",
+        "purpose": "Dialog summaries and compact control text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Supporting card copy and metadata."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Keyboard hints and tiny metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "composer-lift",
+        "value": "0 2px 8px rgba(0, 0, 0, 0.055), 0 1px 2px rgba(0, 0, 0, 0.04)",
+        "purpose": "ChatGPT-like subtle elevation under the white composer."
+      },
+      {
+        "name": "dialog-lift",
+        "value": "0 24px 60px rgba(0, 0, 0, 0.16)",
+        "purpose": "Native dialogs over a plain 32% black scrim."
+      },
+      {
+        "name": "small-lift",
+        "value": "0 8px 22px rgba(0, 0, 0, 0.1)",
+        "purpose": "Toasts, jump-down, setup card."
+      },
+      {
+        "name": "sidebar-sheet",
+        "value": "18px 0 44px rgba(0, 0, 0, 0.12)",
+        "purpose": "Off-canvas sidebar on narrow screens."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Interactive hover, disclosure rotation and panel transitions."
+      },
+      {
+        "name": "jelly-float",
+        "value": "8s ease-in-out infinite",
+        "purpose": "Empty-state pixel jelly drifts vertically by 7px and rotates ±1.4deg."
+      },
+      {
+        "name": "jelly-think",
+        "value": "1.8s ease-in-out infinite",
+        "purpose": "Tiny presence bob while a turn is active."
+      },
+      {
+        "name": "micro",
+        "value": "150–180ms",
+        "purpose": "Sidebar hover, chips, buttons, details chevrons."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration: 0.01ms; animation-iteration-count: 1",
+        "purpose": "prefers-reduced-motion removes all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "suggestions-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "sidebar-off-canvas",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "small-phone",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one dark action: allow once, confirm, recheck setup.",
+      "html": "<button class=\"ds-button\">允许一次</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;color:#fff;font:600 13px/1.2 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif;background:#0d0d0d;border:1px solid #0d0d0d;border-radius:10px;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),transform 150ms cubic-bezier(0.16,1,0.3,1)}.ds-button:hover{background:#333333;border-color:#333333;transform:translateY(-1px)}.ds-button:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}.ds-button:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "New chat row",
+      "kind": "button",
+      "refersTo": "new-chat",
+      "description": "Borderless ChatGPT-style sidebar action.",
+      "html": "<button class=\"ds-new\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg><span>新对话</span></button>",
+      "css": ".ds-new{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;color:#0d0d0d;font:400 14px/1.5 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif;text-align:left;background:transparent;border:0;border-radius:8px;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-new:hover{background:#f4f4f4}.ds-new:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}"
+    },
+    {
+      "name": "Selected session",
+      "kind": "nav",
+      "refersTo": "session-active",
+      "description": "The whole row selects with a neutral fill; single-title rows, no timestamp.",
+      "html": "<button class=\"ds-session\" aria-current=\"page\"><span>读 package.json，只回答它 version 字段的值，不要解释。</span></button>",
+      "css": ".ds-session{display:flex;align-items:center;width:100%;min-height:36px;padding:6px 10px;color:#0d0d0d;font:500 14px/1.5 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif;text-align:left;background:#ececec;border:0;border-radius:10px;cursor:pointer}.ds-session span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-session:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "White 28px ChatGPT-like capsule with neutral rim and a dark circular send.",
+      "html": "<div class=\"ds-composer\"><div class=\"ds-composer__field\">询问 Tide</div><button class=\"ds-send\" aria-label=\"发送消息\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M5.5 11.5 12 5l6.5 6.5\"/></svg></button></div>",
+      "css": ".ds-composer{display:flex;align-items:flex-end;gap:12px;width:100%;padding:14px 12px 10px 16px;background:#fff;border:1px solid #e5e5e5;border-radius:28px;box-shadow:0 2px 8px rgba(0,0,0,.055),0 1px 2px rgba(0,0,0,.04)}.ds-composer:focus-within{border-color:#c7c7c7}.ds-composer__field{flex:1;min-height:29px;color:#6b6b6b;font:400 16px/1.5 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif}.ds-send{display:grid;place-items:center;width:36px;height:36px;padding:0;background:#0d0d0d;border:0;border-radius:50%;cursor:pointer}.ds-send:hover{background:#333}.ds-send:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}"
+    },
+    {
+      "name": "Prompt starter",
+      "kind": "button",
+      "refersTo": "suggestion-card",
+      "description": "Neutral outlined prompt card that fills the composer, never sends.",
+      "html": "<button class=\"ds-starter\"><span class=\"ds-starter__icon\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.6-3.6\"/></svg></span><span class=\"ds-starter__copy\"><strong>先认识这个项目</strong><small>读 README 和目录，用三句话讲清楚它怎么跑</small></span></button>",
+      "css": ".ds-starter{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:80px;padding:12px;color:#0d0d0d;text-align:left;background:#fcfcfc;border:1px solid #e5e5e5;border-radius:16px;cursor:pointer;transition:border-color 150ms cubic-bezier(0.16,1,0.3,1),background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-starter:hover{background:#f4f4f4;border-color:#d9d9d9}.ds-starter:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}.ds-starter__icon{display:grid;place-items:center;width:30px;height:30px;flex:none;background:#f4f4f4;color:#5d5d5d;border-radius:9px}.ds-starter__copy{display:flex;flex-direction:column;gap:4px}.ds-starter strong{font:500 14px/1.35 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif}.ds-starter small{color:#6b6b6b;font:400 12px/1.5 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif}"
+    },
+    {
+      "name": "Tool activity row",
+      "kind": "card",
+      "refersTo": "tool-card",
+      "description": "Neutral collapsed row with icon, verb, path and text status.",
+      "html": "<details class=\"ds-tool\"><summary><span class=\"ds-tool__icon\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z\"/></svg></span><strong>读取文件</strong><span>package.json</span></summary><pre>     1\t{\n     2\t  \"name\": \"cassette-fixture\"\n     3\t}</pre></details>",
+      "css": ".ds-tool{width:100%;overflow:hidden;background:#fcfcfc;border:1px solid #e5e5e5;border-radius:12px;font-family:ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif}.ds-tool summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 11px;color:#0d0d0d;font-size:13px;cursor:pointer;list-style:none}.ds-tool summary::-webkit-details-marker{display:none}.ds-tool__icon{display:grid;place-items:center;width:28px;height:28px;background:#f4f4f4;color:#5d5d5d;border-radius:9px}.ds-tool strong{font-weight:600}.ds-tool summary>span:nth-of-type(2){flex:1;min-width:0;overflow:hidden;color:#6b6b6b;font:12px/1.4 ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;text-overflow:ellipsis;white-space:nowrap}.ds-tool pre{max-height:280px;margin:0;padding:0 11px 11px;overflow:auto;color:#5d5d5d;font:12px/1.6 ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;white-space:pre-wrap}.ds-tool summary:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}"
+    },
+    {
+      "name": "Permission dialog",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "No kicker. Shows what will happen, the remembered rule, then deny / allow always / allow once; allow once is primary.",
+      "html": "<section class=\"ds-dialog\"><h2>请确认这项操作</h2><p>写文件：hello-web.txt</p><small>没有匹配的规则</small><div class=\"ds-preview\"><span>写入内容</span><pre>hello from tide web</pre></div><p class=\"ds-scope\">选择「一直允许」会记住 <code>write_file(hello-web.txt:*)</code></p><div class=\"ds-dialog__actions\"><button class=\"ds-quiet\">拒绝</button><span><button class=\"ds-secondary\">一直允许</button><button class=\"ds-approve\">允许一次</button></span></div></section>",
+      "css": ".ds-dialog{width:100%;max-width:560px;padding:24px 25px 20px;color:#0d0d0d;font-family:ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif;background:#fff;border:1px solid #e5e5e5;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.16)}.ds-dialog h2{margin:0;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em}.ds-dialog p{margin:12px 0 0;font-size:14px;line-height:1.6}.ds-dialog small{display:block;margin-top:8px;color:#6b6b6b;font-size:13px}.ds-preview{margin-top:12px;padding:11px 12px;background:#f4f4f4;border:1px solid #e5e5e5;border-radius:10px}.ds-preview span{display:block;margin-bottom:4px;color:#5d5d5d;font-size:12px}.ds-preview pre{max-height:120px;margin:0;padding:8px 10px;overflow:auto;background:#fff;border:1px solid #e5e5e5;border-radius:8px;font:12px/1.55 ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;white-space:pre-wrap}.ds-scope{padding:9px 11px;background:#f7f7f7;border:1px solid #e5e5e5;border-radius:9px;font-size:12px;color:#5d5d5d}.ds-scope code{font-family:ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;color:#0d0d0d}.ds-dialog__actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.ds-dialog__actions span{display:flex;gap:7px}.ds-quiet,.ds-secondary,.ds-approve{min-height:40px;padding:0 15px;font:600 13px/1.2 ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Apple Color Emoji\", Arial, sans-serif;border-radius:10px;cursor:pointer}.ds-quiet{color:#6b6b6b;background:transparent;border:0}.ds-secondary{color:#0d0d0d;background:#fcfcfc;border:1px solid #d9d9d9}.ds-approve{color:#fff;background:#0d0d0d;border:1px solid #0d0d0d}.ds-dialog button:focus-visible{outline:2px solid #6b6b6b;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Quiet Tide, Drawn in Pixels",
+    "overview": "Tide Web Console follows the visual grammar of ChatGPT's current light interface: a near-white page, near-black ink, a 240px sidebar, a quiet single reading column and a rounded composer with one dark circular action. The only exception is a Tide-blue pixel jellyfish, drawn on a 28×36 grid from flat colour blocks.",
+    "keyCharacteristics": [
+      "Near-white #fcfcfc canvas and sidebar, with no gradient or brand tint on the page.",
+      "Neutral grays from #f7f7f7 through #e5e5e5 for fills, hairlines and selected rows.",
+      "Black/white controls; blue belongs to the jellyfish only.",
+      "System sans throughout. The Tide wordmark is sans, not a serif italic.",
+      "Hard-edged 28×36px grid jellyfish in Tide cap/gloss/deep/skirt/tentacle blues.",
+      "ChatGPT-scale shell: 240px sidebar, 52px top bar, 760px reading measure, 768px composer."
+    ],
+    "rules": [
+      {
+        "name": "The Jelly-Only Blue Rule",
+        "body": "All interactive chrome is black, white or neutral gray. Tide-s blue lives exclusively in the pixel jellyfish and its two tiny bubbles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Neutral Rule",
+        "body": "Page-level gradients, coloured glows and blue-tinted shadows are removed. Depth comes from a hairline and an occasional neutral shadow.",
+        "section": "colors"
+      },
+      {
+        "name": "The 16px Reading Rule",
+        "body": "Assistant responses, user bubbles and composer text all use 16px. Smaller sizes are reserved for metadata, labels and code.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Serif Rule",
+        "body": "Every text surface uses the same functional sans family. The wordmark is sans, not serif italic.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Column Rule",
+        "body": "Keep the conversation at its quiet reading measure; do not let it stretch edge-to-edge at wide widths.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Do not add coloured shadows, gradient lighting, glassmorphism or floating marketing cards.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pixel-Drawn Rule",
+        "body": "The jelly is always hard-edge grid artwork. Never replace it with a smooth gradient illustration, rasterize it off-grid, apply blur/glow filters, or mix in emoji.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Gate Rule",
+        "body": "Permission dialogs come from Tide's real UiPort; the content preview and remembered rule must show the actual call. forbidAlways is enforced in both dialog and backend.",
+        "section": "components"
+      },
+      {
+        "name": "The 44px Touch Rule",
+        "body": "On phone-width or coarse-pointer devices every actionable control has at least a 44×44px hit area.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do match ChatGPT's neutral light grammar: #fcfcfc page, #0d0d0d ink, 240px sidebar, 52px top bar, 16px reading text, 28px composer, black primary action.",
+      "Do keep the pixel jelly and its blue intact; use it as the sidebar mark, empty-state art, assistant avatar and live thinking presence.",
+      "Do keep all controls keyboard-reachable with visible neutral focus rings; native dialogs trap focus, and opening the mobile drawer does not summon the search keyboard.",
+      "Do show real state and real consequences: exact write preview, scope pattern, tool results, failures, setup next steps."
+    ],
+    "donts": [
+      "Don't reintroduce the old Tide-blue interface palette, blue sidebar gradient, serif italic wordmark, large shadows or the old Today/Yesterday date list.",
+      "Don't use ChatGPT marks, avatars, conversation content or a copied OpenAI font file; mirror the system grammar, not their assets.",
+      "Don't make the jelly smooth/3D, use a stock or emoji jellyfish, or let blue leak into buttons and links.",
+      "Don't ignore touch sizing or focus isolation; 35–40px controls and an inert-less off-canvas sheet are known regressions."
+    ]
+  }
+}

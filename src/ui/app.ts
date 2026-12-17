@@ -304,9 +304,13 @@ const METER_WIDTH = 15;
 
 /**
  * 第 215 项：快捷键提示。
- * 🔴 只列**真做了**的：`⇧↵` 换行要终端配合（第 38 项），但它是我们主动帮着配的，算做了。
+ * 🔴 只列**真做了**的：`⇧↵`／macOS 的 `⌥↵` 换行要终端把修饰键序列发过来，
+ * 但 Tide 已接住这两种输入，算做了。
  */
-const SHORTCUT_HINT = "↵ 发送 · ⇧↵ 换行 · / 命令 · @ 文件 · EscEsc 回滚 · ^C 退出";
+const SHORTCUT_HINT =
+  process.platform === "darwin"
+    ? "↵ 发送 · ⇧/⌥↵ 换行 · / 命令 · @ 文件 · EscEsc 回滚 · ^C 退出"
+    : "↵ 发送 · ⇧↵ 换行 · / 命令 · @ 文件 · EscEsc 回滚 · ^C 退出";
 
 // ── 第 30 项：权限弹窗（短交互画在活动区）───────────────────────────
 
@@ -1217,6 +1221,17 @@ export function App(props: AppProps): React.ReactElement {
       const next = historyIndex - 1;
       setHistoryIndex(next);
       setInput(props.history.at(next) ?? draft.current);
+      return;
+    }
+
+    /**
+     * macOS 终端上 Shift+Enter 往往不会发一个单独的按键：
+     * iTerm2/kitty 等可把它配成 CSI-u 序列（Ink 解析成 shift+return），
+     * Terminal.app / iTerm2 的 Option+Enter 常发 ESC+CR（Ink 解析成 meta+return）。
+     * 两种都应插入换行，而不是当成提交。普通 Enter 仍走下面原路提交。
+     */
+    if (key.return && (key.shift || key.meta)) {
+      setInput((v) => v + "\n");
       return;
     }
 

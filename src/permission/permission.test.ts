@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { after, describe, test } from "node:test";
@@ -99,7 +99,9 @@ describe("🔴 第 26 项 · 拒绝规则与免疫层都要解开符号链接", 
     const linkDir = join(work, "看起来无辜");
     if (!linkDirOrSkip(t, realDir, linkDir)) return;
 
-    const realFile = join(realDir, "secret.txt");
+    // macOS 的临时目录在 /var 下，真实路径是 /private/var。规则按真实路径写，
+    // 才是在验证「解开软链后能命中规则」，而不是在比较两个不同的路径拼写。
+    const realFile = realpathSync(join(realDir, "secret.txt"));
     const viaLink = join(linkDir, "secret.txt");
 
     // ⚠️ 规则要写**真实的绝对路径**：`ruleMatches` 做的是字符串精确／前缀匹配，
@@ -222,6 +224,8 @@ describe("🔴 第 26 项 · 免疫层：绕过模式也拦得住", () => {
     assert.equal(checkImmune("~/.ssh/id_rsa").immune, true);
     assert.equal(checkImmune("C:\\Users\\x\\.env").immune, true);
     assert.equal(checkImmune("/home/x/.bashrc").immune, true);
+    assert.equal(checkImmune("/Users/me/.zprofile").immune, true);
+    assert.equal(checkImmune("/Users/me/.zshenv").immune, true);
     assert.equal(checkImmune("src/normal.ts").immune, false);
   });
 
@@ -348,12 +352,13 @@ describe("第 117 项 · 计划模式的两个豁口", () => {
 describe("第 135 项 · 扩展可写目录", () => {
   test("写到工作区外面要问", () => {
     const e = engine();
+    const outside = join(tmpdir(), "tide-perm-explicit-outside", "x.txt");
     const result = e.decide({
       toolName: "write_file",
-      argText: "C:\\Windows\\System32\\x.txt",
+      argText: outside,
       mode: PermissionMode.Default,
       readOnlyTool: false,
-      writePaths: ["C:\\Windows\\System32\\x.txt"],
+      writePaths: [outside],
     });
     assert.equal(result.verdict, Verdict.Ask);
   });
@@ -362,7 +367,7 @@ describe("第 135 项 · 扩展可写目录", () => {
     const extra = mkdtempSync(join(tmpdir(), "tide-extra-"));
     const e = new PermissionEngine({ workspaceRoot: work, extraWritableDirs: [extra] });
     assert.equal(e.isWritablePath(join(extra, "x.txt")), true);
-    assert.equal(e.isWritablePath("C:\\Windows\\x.txt"), false);
+    assert.equal(e.isWritablePath(join(tmpdir(), "tide-extra-outside", "x.txt")), false);
     rmSync(extra, { recursive: true, force: true });
   });
 });
@@ -753,7 +758,11 @@ describe("🔴 第四轮 P0 · cmd.exe 上单引号不是引号", () => {
     assert.equal(segmentCommand(cmd, true).segments.length, 1, "POSIX 眼里才是一段");
   });
 
-  test("🔴 装了 allow 规则也不许整条放行", () => {
+  test("🔴 装了 allow 规则也不许整条放行", (t) => {
+    if (process.platform !== "win32") {
+      t.skip("只在 cmd.exe 上成立：POSIX shell 会把单引号里的 && 当成普通参数");
+      return;
+    }
     const e = engine(["run_command(npm run test:*)"]);
     assert.notEqual(
       decide(e, `npm run test 'x && mkdir PWNED && echo done'`).verdict,
